@@ -40,3 +40,24 @@ No supported findings.
 ### Uncertain assessments
 
 - The 0.95 estimate assumes the archive can carry server-built row pieces without a size problem. Step 3 checks the archive size.
+
+## 2027-01-02 UTC · Step 3
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- `step3_development_plan_do.md`, "include a stage that replays each reported failure". It produced Stage 7 and the `blocked` release condition. Keep.
+- `step3_development_plan_do.md`, Canonical components bullet. Tracing consumers found that the second consumer is Inbox, which corrected Step 2. Keep.
+- AGENTS.md, Storage changes line. The archive is not the read model, so the rule does not strictly apply; the callout still made the `recent_rows` table and the thread limit visible. Suggest the rule name the saved archive too.
+
+### Redundant/unnecessary instructions
+
+- `step3_development_plan_before.md` and `_after.md` both repeat "keep the draft uncommitted"; this project commits drafts to main as awaiting approval. Consolidate with the Step 2 finding.
+
+### Inapplicable instructions
+
+- Documentation-only scope rules.
+
+### Uncertain assessments
+
+- Stage 3 cannot measure the production archive from this session. The 10 MB stop depends on a number the maintainer supplies.
