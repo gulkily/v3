@@ -1,10 +1,10 @@
 > **Feature plan:** [Step 1](./dm_timestamps_step1_solution_assessment.md) · [Step 2](./dm_timestamps_step2_feature_description.md) · [Step 3](./dm_timestamps_step3_development_plan.md) · [Step 4](./dm_timestamps_step4_implementation_summary.md)
 
 Debug mode: enabled
-Effort study: railspike-effort / `v3/dm_timestamps` ([ledger](./effort_ledger/dm_timestamps.md)), standing enrollment P2
+Effort study: railspike-effort / `v3/dm_timestamps` ([ledger](../effort_ledger/dm_timestamps.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.25**
-Status: awaiting approval (revision 2, 2027-01-02: one setting with three values, Off / On / On tap; mockup made)
+Status: Step 1 approved 2027-01-02 (revision 2: one setting, three values: Off, On, On tap)
 Feedback item: none found for this request in `docs/feedback/items/`. Related: PF-20261111-F57 (Keep and show all of a post's times, untriaged; about posts, not messages).
 
 # Step 1: Solution Assessment — DM timestamps
@@ -34,9 +34,9 @@ A reader cannot see when a message in a conversation was sent.
 
 ## Concepts touched
 
-- [Feature flags](../concepts/feature_flags.md): one flag added.
-- [Private message history](../concepts/private_message_history.md): read; not changed.
-- [Layer setting](../concepts/layer_setting.md): only if the toggle should follow the π button (open question 3).
+- [Feature flags](../../concepts/feature_flags.md): one flag added.
+- [Private message history](../../concepts/private_message_history.md): read; not changed.
+- [Layer setting](../../concepts/layer_setting.md): only if the toggle should follow the π button (open question 3).
 
 ## Option A — Row in Preferences
 
@@ -151,7 +151,7 @@ Revision 2 · 2027-01-02 UTC · rater: Claude (single, exposed) · **0.25** for 
 
 ## Enhancement Requests
 
-- Request: "A+B, connected together?" (maintainer, 2027-01-02) / Disposition: in scope; Step 1 revised to build both controls on one setting / Approval status: awaiting Approved Step 1 / Outcome: revision 1 above.
-- Request: "What if it is on/off/click individual?", then: tapped times stay until tapped again; the clock switches On and On tap; Off hides the clock; On tap is the default (maintainer, 2027-01-02) / Disposition: in scope; Step 1 revised / Approval status: awaiting Approved Step 1 / Outcome: revision 2 above.
+- Request: "A+B, connected together?" (maintainer, 2027-01-02) / Disposition: in scope; Step 1 revised to build both controls on one setting / Approval status: superseded by revision 2 / Outcome: revision 1 above.
+- Request: "What if it is on/off/click individual?", then: tapped times stay until tapped again; the clock switches On and On tap; Off hides the clock; On tap is the default (maintainer, 2027-01-02) / Disposition: in scope; Step 1 revised / Approval status: Approved Step 1, 2027-01-02 / Outcome: revision 2 above.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
