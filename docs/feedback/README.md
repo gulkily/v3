@@ -21,8 +21,6 @@ Where items came from and what is not yet folded in: [history](HISTORY.md).
 | [PF-20261224-F12](items/PF-20261224-F12.txt) | Beside: both panes add pages instead of replacing them | blocked | deployed | — | — | 1 |
 | [PF-20261226-F02](items/PF-20261226-F02.txt) | A discussion page for each toy | blocked | deployed | — | — | 1 |
 | [PF-20261229-F01](items/PF-20261229-F01.txt) | Tags box takes focus when opened | blocked | locally-verified | — | — | 1 |
-| [PF-20261230-F03](items/PF-20261230-F03.txt) | History page says visits stay on this device | blocked | deployed | — | — | 1 |
-| [PF-20261230-F04](items/PF-20261230-F04.txt) | History links open in the main window when History is in Beside | blocked | deployed | — | — | 1 |
 | [PF-20261104-F03](items/PF-20261104-F03.txt) | Explain System State READY | planned | unknown | 0.05 | 0.05 | 1 |
 | [PF-20261124-F01](items/PF-20261124-F01.txt) | Quill confirms a key's private access | planned | unknown | 0.20 | 0.15 | 0 |
 | [PF-20261130-F14](items/PF-20261130-F14.txt) | Open Door: embassy-like help points on a v3 instance | planned | unknown | — | — | 0 |
