@@ -1,13 +1,15 @@
 > **Feature plan:** [Step 1](./session_signed_cookie_step1_solution_assessment.md) · [Step 2](./session_signed_cookie_step2_feature_description.md) · [Step 3](./session_signed_cookie_step3_development_plan.md) · [Step 4](./session_signed_cookie_step4_implementation_summary.md)
 
-Status: Step 1 written 2026-11-03; awaiting approval (brought to main from branch `plans/session-replacement` on 2026-12-13); parked: depends on session_replacement (triage 2026-12-14).
+Status: Step 1 revised 2027-01-02; awaiting approval
 
-Debug mode: enabled (project marker `.railspike_debug_on`)
-Effort study: `railspike-effort` / `v3/session_signed_cookie` — standing enrollment, protocol P2 ([ledger](../effort_estimation_trial.md#cycle-v3session_signed_cookie))
-Extended estimates: enabled (new enrolled cycle default)
-Parent: [`v3/session_replacement`](../session_replacement/session_replacement_step1_solution_assessment.md) (Option A, app-owned sessions). This cycle starts after that one ships.
+Debug mode: enabled ([debug log](./session_signed_cookie_debug_log.md))
+Effort study: `railspike-effort` / `v3/session_signed_cookie` — standing enrollment, protocol P2 ([ledger](../effort_ledger/session_signed_cookie.md))
+Extended estimates: enabled
+Parent: shipped as [`v3/app_sessions`](../app_sessions/app_sessions_step4_implementation_summary.md) (app-owned sessions; planned as [`v3/session_replacement`](../session_replacement/session_replacement_step1_solution_assessment.md) Option A).
+Base: `main` at `314c2f1e4828734c0fcdc615d5dd449e5710f3bf` (post-parent).
+Feedback item: none found in `docs/feedback/items/`.
 
-**Cycle estimate: 0.55**
+**Cycle estimate: 0.75** (revised 2027-01-02 for Option A with operator rows; original 0.55 for Option A, 2026-11-03)
 
 ## Original Query
 
@@ -15,55 +17,109 @@ Please write another Step 1 for Option B, to be added on later as a feature flag
 
 ## Understood Intent
 
-A later, separate cycle adds the stateless signed cookie (parent assessment's Option B) as an opt-in feature flag on top of the app-owned sessions from `v3/session_replacement`. This assessment is parked until that cycle ships; the parent records what it must leave in place so this flag stays small.
+A separate cycle adds the stateless signed cookie (the parent assessment's Option B) as an opt-in feature flag on top of app-owned sessions. The parent has shipped, so nothing blocks this cycle.
 
 ## Problem
 
-Once sign-in lives in an app-owned store, some instances may want sign-in that needs no per-visitor row, for example to survive losing `state/private/` or to share sign-in across hosts with one secret.
+Sign-in now lives in `state/private/viewer_sessions.sqlite3`; an instance that loses that file signs every browser out, and a browser without a saved key cannot sign back in by itself.
 
-## Starting assumptions (all options)
+## Starting assumptions, checked against the code at `314c2f1`
 
-- The parent has shipped: one `ViewerSession` entry point, single-use challenge rows, per-scheme cookie names, HTTP round-trip tests.
-- New flag in the **Access and identity** group, default off. New secret setting in `PrivateConfigSchema` (`secret: true`), generated on first enable, never in the Git record.
-- The flag controls **issuance only**: both cookie formats keep verifying while a secret exists, so turning the flag on or off signs nobody out. Removing the secret ends signed-cookie sign-ins; browsers with a saved key sign back in as after the parent's cutover.
-- Approval is still checked against the current profile on every request.
+| Step 1 assumed (2026-11-03) | As built | Effect |
+| --- | --- | --- |
+| One `ViewerSession` entry point | Holds. The entry point is `ViewerSessions` (one per request); `ViewerSession` is the value it returns. | A second cookie format fits behind it. |
+| Single-use challenge rows, no cookie needed | Holds (`viewer_auth_challenges`). | Option A reuses them unchanged. |
+| Per-scheme cookie names | Holds (`__Host-v3_session`, `v3_session`). The reader accepts only a 64-character hex token. | The reader must learn a second shape. |
+| HTTP round-trip tests exist | Holds (`tests/browser/app_sessions_http_https.mjs`, `TestViewerSession`). | Reuse for the flag-on replay. |
+| A row holds only identity and expiry | **No longer true.** A row also holds the Lobby identity after sign-out, the device description, and whether the session already gave out a new key (key bootstrap, once per session). | Lobby identity and device can travel in the cookie. "Once per session" needs a server record. |
+| Nothing else refers to a session | **No longer true.** Push devices store a session key and ask the store "is this session still signed in?" when no cookie is present. | A signed cookie needs an ID, and a way to answer that question from the deny list. |
+| Replacing a sign-in forwards the old token for 30 seconds | Holds for rows. | A replaced signed cookie goes on the deny list instead. |
+| The secret lets sign-in "share across hosts" | **Wrong.** `__Host-` cookies are sent only to the host that set them. One secret helps several servers behind one host name, not several host names. | Dropped from the problem statement. |
+| Losing the store is the main case | Weaker. Browsers with a saved key already sign back in on the next page load. The flag helps only browsers without a key (for example Safari after it clears storage), which today rely on the session to get a new key. | The benefit is real but narrow. |
+| Secret is "generated on first enable" in `PrivateConfigSchema` | No setting in the private config is generated by the app today; `./v3 private-config` writes it from the command line. | Step 2 decides who creates the secret. |
+| Operator routes would need a route list | Most operator tools (Tools, Deploy, Import, User Access, security review) pass through one check, `RouteServices::securityReviewAllowed()`. Backlog and Support check operator status on their own. | "Operator tools require a row" is a small change, not a route list. |
 
-## Option A — Signed cookie for identity; rows stay for challenges and sign-out
-**Estimate: 0.55** — secret lifecycle, a second cookie format behind the existing seam, a small deny list; range 0.45–0.75.
+Unchanged: new flag in the **Access and identity** group, default off; the flag controls issuance only, so turning it on or off signs nobody out; approval is checked against the current profile on every request.
 
-With the flag on, sign-in issues a cookie carrying identity, issue time and expiry, signed with HMAC-SHA256. Challenges keep using the parent's single-use rows. Sign-out and Remove add the cookie's ID to a deny list kept until its original expiry.
-- Pros: no row read for ordinary requests; reuses the parent's challenge path unchanged; sign-out still ends the sign-in immediately.
-- Cons: a leaked secret lets anyone forge any identity, operators included; a deny list is still state; secret rotation signs everyone with signed cookies out.
+## Option A — Signed cookie for identity; rows stay for challenges; deny list for sign-out
+**Estimate: 0.70** — revised from 0.55; range 0.60–0.90.
 
-## Option B — Signed cookie in front of rows
-**Estimate: 0.70** — two verification paths and a per-route decision about which one applies; range 0.55–0.90.
+Storage changes: none in the read model. The private session store gains one small table (ended cookie IDs with their expiry, and the "already gave out a key" mark).
 
-The signed cookie answers ordinary reads; operator tools, approvals and writes also require a matching row.
-- Pros: a leaked secret alone cannot run operator actions; rows remain the revocation authority where it matters.
-- Cons: keeps both mechanisms everywhere; loses the "no row store" benefit; the route split is a new list to maintain, which is the kind of allowlist the parent removes.
+With the flag on, sign-in issues a cookie that carries an ID, the identity, the device description, issue time and expiry, signed with HMAC-SHA256. Sign-out replaces it with a signed Lobby-only cookie and puts the old ID on the deny list until its expiry. Push devices store the cookie ID as their session key.
+- Pros: no row read on ordinary requests; challenges unchanged; sign-out still ends the sign-in at once; a keyless browser keeps its sign-in if the store is lost.
+- Cons: a leaked secret lets anyone forge any identity, operators included; the deny list is still state, and losing it brings signed-out cookies back until they expire; after a store loss one cookie could give out a second key; changing the secret signs out every signed cookie.
+- Driver of the increase: key bootstrap and push both grew on top of rows after the parent shipped.
+
+## Option B — Signed cookie in front of rows for all writes
+**Estimate: 0.85** — revised from 0.70; range 0.70–1.05.
+
+Storage changes: none in the read model; same private table as Option A.
+
+The signed cookie answers reads; operator tools, approvals and every write also need a matching row.
+- Pros: a leaked secret alone cannot write or run operator actions.
+- Cons: both mechanisms on every write path; little is left of the benefit, because a keyless browser that lost its row still cannot post.
 
 ## Option C — Fully stateless, including challenges
-**Estimate: 0.75** — replaces the parent's challenge path with signed nonces plus a replay table; range 0.60–0.95.
+**Estimate: 0.95** — revised from 0.75; range 0.80–1.15.
 
-Challenges become signed nonces; a short replay table stops reuse.
-- Pros: closest to the original Option B; no challenge rows.
-- Cons: still needs replay state, so the gain over Option A is small; rewrites code the parent just verified.
+Storage changes: none in the read model; a replay table replaces the challenge table in the private store.
 
-**Combination considered:** Option A plus "operator routes require a row" takes Option B's protection for operators only, without a general route split. Worth deciding in Step 2.
+Challenges become signed values; a short replay table stops reuse.
+- Pros: no challenge rows.
+- Cons: still needs replay state, the deny list and the key-bootstrap mark, so "stateless" is not reached; rewrites a challenge path that works.
+
+## Option D — Do not build it now
+**Estimate: 0.03** — new in this revision.
+
+Storage changes: none.
+
+Close the cycle with the reason recorded. Reopen when an instance actually loses its store or runs several servers behind one host name.
+- Pros: no secret to guard; no second sign-in path to test on every future session change.
+- Cons: keyless browsers stay signed out after a store loss and need an operator or another of the member's keys to approve a new key.
+
+## Combination: Option A plus operator rows
+**Estimate: 0.75** — range 0.65–0.95.
+
+Option A, and `securityReviewAllowed()` plus the Backlog and Support operator checks accept only a row-backed session. An operator's browser holds a saved key, so it signs in again without asking. A leaked secret then cannot deploy, import or change access.
 
 ## Recommendation
 
-**Option A**, with the operator-row combination decided in Step 2. Releasable slice: an operator turns the flag on, new sign-ins over http and https use signed cookies, existing sign-ins keep working, sign-out ends a signed cookie at once, and turning the flag off signs nobody out. No new dependencies (PHP's `hash_hmac` and `random_bytes`); no read-model schema change.
+**Option A plus operator rows (0.75)**, if the flag is wanted now. This answers the open question from 2026-11-03: yes, operator tools still require a row. Releasable slice: an operator turns the flag on; new member sign-ins over http and https use signed cookies; existing sign-ins keep working; sign-out ends a signed cookie at once; notifications and key bootstrap work as before; operator tools still ask for a row; turning the flag off signs nobody out. No new dependencies (`hash_hmac`, `random_bytes`).
+
+Option D is the honest alternative. The parent already covers store loss for every browser that has a key, and the cross-host reason did not hold.
+
+## Open questions
+
+- "Does any instance need this now, or should the cycle close until one does?"
+- "Operator tools require a row-backed session." (recommended: yes)
+- "The secret is created by `./v3 private-config`, not by the web page." (recommended: yes)
+- "After the session store is lost, a signed cookie may give out one more key." (recommended: accept)
 
 ## Concepts touched
 
-- Viewer session — proposed in the parent cycle; changed (second cookie format).
-- Feature flags — no inventory entry; used unchanged (new Access flag).
+- [Viewer session](../../concepts/viewer_session.md) — changed (second cookie format, cookie ID as session key).
+- [Push subscription](../../concepts/push_subscription.md) — changed (session key may be a cookie ID).
+- Feature flags — used unchanged (new Access flag).
 
 ## Study checkpoint
+
+### Step 1 revision, 2027-01-02T01:46Z
+
+Study / cycle: `railspike-effort` / `v3/session_signed_cookie`; parent `v3/app_sessions` (shipped). Scope **v2** (adds key bootstrap, push session keys and the operator-row rule; drops the cross-host goal). Baseline `314c2f1e4828734c0fcdc615d5dd449e5710f3bf`. R1 (all three SHA-256 verified against `docs/research/effort_estimation/references/R1/`) / P2.
+Step 1 handoff: **0.75** for Option A plus operator rows. Options, complete-cycle and not additive: A 0.70 (was 0.55), B 0.85 (was 0.70), C 0.95 (was 0.75), D 0.03 (new). Reason for change: new understanding of the starting code (the parent and two later features added per-session state), plus one scope addition (operator rows, +0.05). Rater: Claude (claude-fable-5-2), single rater, exposed to the 2026-11-03 scores and to the session source before rating. No implementation, measured labor or accepted outcome.
+
+### Original checkpoint, 2026-11-03 (unchanged)
 
 Study / cycle: `railspike-effort` / `v3/session_signed_cookie`; parent `v3/session_replacement`; distinct follow-up, not an independent split of the parent's scope.
 Intake 2026-11-03T05:50:13Z: **0.55**, recorded after full exposure to the parent's source inspection and estimates (no pristine intake). Step 1 handoff: **0.55 reaffirmed** for Option A. Alternatives B 0.70 / C 0.75 are complete-cycle and not additive. All estimates assume the parent's slice is delivered as described; they need re-rating against the post-parent code at Step 2.
 Scope v1 / baseline `e6493e2ff4869f8bf98e5f43b3f6388814742c26` (pre-parent; Step 2 should record the post-parent revision) / R1 (all three SHA-256 verified) / P2. Rater: Claude (claude-opus-5-5), single exposed rater. Parked: no Step 2 until the parent ships and the user approves. No implementation, measured labor or accepted outcome. Uncommitted.
 
 *— Claude · 2026-11-03 UTC · Model: claude-opus-5-5*
+
+*— Revised by Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Revision history
+
+- 2026-11-03: Step 1 written (Options A 0.55, B 0.70, C 0.75; recommended A). Brought to main from branch `plans/session-replacement` on 2026-12-13. Parked 2026-12-14 as "depends on session_replacement".
+- 2027-01-02: unparked; the parent shipped as `app_sessions`. Assumptions checked against the code, estimates re-rated, Option D and the operator-row combination added, base revision recorded. The 2026-11-03 text is in Git history (`git log -- docs/plans/session_signed_cookie/session_signed_cookie_step1_solution_assessment.md`).
