@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / `v3/offline_images` ([ledger](../effort_ledger/offline_images.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.80**
-Status: awaiting approval (written 2027-01-02)
+Status: Step 2 approved 2027-01-02 ("approved step 2")
 Step 1: approved 2027-01-02 as revision 4, commit `59bd19e`.
 Feedback item: PF-20261111-F14 (Better offline image presentation) is the closest item.
 
