@@ -1,10 +1,10 @@
 > **Feature plan:** [Step 1](./offline_images_step1_solution_assessment.md) · [Step 2](./offline_images_step2_feature_description.md) · [Step 3](./offline_images_step3_development_plan.md) · [Step 4](./offline_images_step4_implementation_summary.md)
 
 Debug mode: enabled
-Effort study: railspike-effort / `v3/offline_images` ([ledger](./effort_ledger/offline_images.md)), standing enrollment P2
+Effort study: railspike-effort / `v3/offline_images` ([ledger](../effort_ledger/offline_images.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.80**
-Status: awaiting approval (revision 4, 2027-01-02: Option E, one growing pack of existing tile copies, limited by file size with a soft edge; a removal blanks the image in place; a device keeps its images after a shrink)
+Status: Step 1 approved 2027-01-02 ("approved step 1"), as revision 4: Option E, one growing pack of existing tile copies, limited by file size with a soft edge; a removal blanks the image in place; a device keeps its images after a shrink
 Feedback item: PF-20261111-F14 (Better offline image presentation, untriaged) is the closest item. No item asks for saved images by name.
 
 # Step 1: Solution Assessment — Offline images
@@ -51,8 +51,8 @@ A reader with no connection cannot see the images in saved posts.
 
 ## Concepts touched
 
-- [Image serving](../concepts/image_serving.md): one new copy size; the line "keeps no images" changes.
-- [Feature flags](../concepts/feature_flags.md): one flag added.
+- [Image serving](../../concepts/image_serving.md): one new copy size; the line "keeps no images" changes.
+- [Feature flags](../../concepts/feature_flags.md): one flag added.
 - Saved archive (offline snapshot): read for the image list. Changed only in Option D.
 
 ## Option A — Every image, one small file each
