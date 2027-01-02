@@ -75,3 +75,26 @@ Planning history: Step 1 approved 2026-11-29 (on main since the 2026-12-14 triag
   - The size limit stays at 100 MB. A site above it fails the build with the existing error.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 4 - Offline, every page of Recent shows from the archive
+
+**Original estimate: 0.25**
+
+**Retrospective stage work: 0.30**
+
+- Changes:
+  - `public/service_worker.js`: `recentAddress()` and `readerDrawsRecent()`. In `offlineFallback`, `/recent` goes to the reader when the kept reader shell carries `data-offline-recent="1"`. Recent is not added to `supportsOfflineNavigation`, so Recent online never opens in the reader. A kept copy still answers first; that path is unchanged.
+  - `templates/pages/offline_reader.php`, `OfflineReaderController`: the shell carries `data-offline-recent` and `data-pending-chip-approval`, and loads `render/helpers.js` and `render/definitions.js`.
+  - `public/assets/offline_reader.js`: `savedRecentPage()` pages through `recent_rows`, 50 a page, and sets `continues_thread` as `present()` does. `renderRecentPage()` draws rows with `forumRender.definitions.recent_entry` in the online page's markup. Without the list, `showNotOnDevice()` shows the kept not-on-device page at the same address.
+  - Interface text: none new. "No posts on this page", "No posts yet", "Previous", "Next" and "First page" are the online page's words.
+- Verification:
+  - `tests/OfflineRecentTest.php` (new, 5 tests): passed. Worker route with the flag on, off and no shell. Three pages of 50, 50 and 41 rows equal the live list, and each row's HTML equals the server's, byte for byte. An archive without the list draws nothing. The reader file holds no Recent row markup.
+  - `tests/browser/offline_recent.mjs` (new), real Chrome, 375 px wide: passed, 7 checks. No earlier visit and no kept copy; a page past the end; an archive without the list; online again; flag off; a kept copy wins.
+  - `./v3 test --smoke` plus `OfflineNavigationWorkerTest`, `OfflineSnapshotPresentationTest`, `PublicOfflineSnapshotBuilderTest`, `AbsentRetractionSnapshotTest`, `FeatureFlagEvaluatorTest`, `FeatureFlagsBehaviorTest`, the render definition tests: passed (605 tests). The full suite was not run.
+- Notes:
+  - `OfflineNavigationWorkerTest::testUncachedActivityPositionGetsTheNotOnDevicePageNotTheReaderShell` changed: for `/recent` the worker now reads the kept reader shell once, to learn the flag.
+  - A reply whose thread is unavailable is not in the archive, so offline Recent leaves that row out. The live page shows it as "Unavailable thread".
+  - Found while testing: in the installed app with navbar copies on, `instant_taps` already keeps a copy of `/recent/` while idle, without a visit. There the archive answers page 2 and later, and the first page before that copy exists.
+  - No instant-launch path changed.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*

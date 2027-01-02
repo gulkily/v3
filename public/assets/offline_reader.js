@@ -382,6 +382,78 @@
       }
       return true;
     },
+    // Recent from the saved archive (offline_public_navigation). The archive's recent_rows table is
+    // the live Recent list, chosen on the server; this only pages through it. Null without the table
+    // (an older archive, or the site's flag is off): the caller never guesses a list.
+    savedRecentPage: function (database, page) {
+      if (!database.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'recent_rows'")[0]) return null;
+      var perPage = 50;
+      var number = typeof page === "string" && /^[1-9][0-9]{0,5}$/.test(page) ? Math.min(Number(page), 100000) : 1;
+      var total = Number(database.exec("SELECT COUNT(*) FROM recent_rows")[0].values[0][0]);
+      var result = database.exec(
+        "SELECT item_json FROM recent_rows ORDER BY created_at DESC, post_id DESC LIMIT " + perPage + " OFFSET " + (number - 1) * perPage
+      )[0];
+      var previousThread = null;
+      var items = (result ? result.values : []).map(function (row) {
+        var item = JSON.parse(row[0]);
+        // As RecentPageController::present(): a reply right after a post of the same thread leaves the thread's name out.
+        item.continues_thread = Boolean(item.is_reply) && previousThread === item.thread_id;
+        previousThread = item.thread_id;
+        return item;
+      });
+      return {
+        items: items,
+        number: number,
+        previous: number > 1 ? number - 1 : null,
+        next: number * perPage < total ? number + 1 : null
+      };
+    },
+    // Draws the page with the `recent_entry` render definition, the same one the server compiles,
+    // in the online page's markup. False when the archive has no Recent list.
+    renderRecentPage: function (options) {
+      var parameters = new URLSearchParams(options.search !== undefined ? options.search : (window.location ? window.location.search : ""));
+      var requested = parameters.getAll("page");
+      var page = snapshotPresentation.savedRecentPage(options.database, requested.length === 1 ? requested[0] : null);
+      if (!page) return false;
+      var render = options.render || window.forumRender;
+      var helpers = render.helpers({ now: Math.floor(Date.now() / 1000), pendingChipApproval: options.pendingChipApproval === true });
+      clearSnapshotNode(options.content);
+      options.content.hidden = false;
+      var section = document.createElement("section");
+      section.className = "card stack";
+      if (page.items.length) {
+        var rows = document.createElement("div");
+        rows.className = "thread-rows";
+        rows.innerHTML = page.items.map(function (item) {
+          return render.definitions.recent_entry({ item: item }, helpers);
+        }).join("");
+        section.appendChild(rows);
+      } else {
+        var empty = document.createElement("div");
+        empty.className = "board-empty";
+        var heading = document.createElement("h2");
+        heading.textContent = page.previous !== null ? "No posts on this page" : "No posts yet";
+        empty.appendChild(heading);
+        section.appendChild(empty);
+      }
+      if (page.previous !== null || page.next !== null) {
+        var pages = document.createElement("nav");
+        pages.className = "nav pagination-nav";
+        pages.setAttribute("aria-label", "Pagination");
+        [["Previous", page.previous, "prev"], ["Next", page.next, "next"], ["First page", page.items.length ? null : 1, ""]].forEach(function (entry) {
+          if (entry[1] === null) return;
+          var link = document.createElement("a");
+          link.className = "nav-link";
+          link.textContent = entry[0];
+          link.href = "/recent/" + (entry[1] > 1 ? "?page=" + entry[1] : "");
+          if (entry[2]) link.setAttribute("rel", entry[2]);
+          pages.appendChild(link);
+        });
+        section.appendChild(pages);
+      }
+      options.content.appendChild(section);
+      return true;
+    },
     isPinned: function (thread) {
       return thread.labels.indexOf("pinned") !== -1;
     },
@@ -1080,9 +1152,42 @@
       }
     }
 
+    // Recent with no list in the archive (an older archive): the kept not-on-device page, in
+    // place of this reader, as the worker would have answered. No list is ever guessed.
+    function showNotOnDevice() {
+      var address = new URL("/offline/missing/", window.location.origin).href;
+      return (window.caches ? window.caches.match(address) : Promise.resolve(null)).then(function (page) {
+        if (!page) throw new Error("no kept not-on-device page");
+        return page.text();
+      }).then(function (html) {
+        document.open();
+        document.write(html);
+        document.close();
+      }).catch(function () {
+        setStatus("Not on this device", "error");
+      });
+    }
+
+    function renderOfflineRecent(database) {
+      var drawn = root.getAttribute("data-offline-recent") === "1" && snapshotPresentation.renderRecentPage({
+        content: content,
+        database: database,
+        pendingChipApproval: root.getAttribute("data-pending-chip-approval") === "1"
+      });
+      if (!drawn) return showNotOnDevice();
+      root.dataset.offlineNavigation = "recent";
+      setPageTitle("Recent");
+      showOfflineMode();
+      setStatus("", "ok");
+    }
+
     root.addEventListener("forum-offline-reader-ready", function (event) {
       var database = event.detail.database;
       setReaderDetails(event.detail.generatedAt);
+      if (window.location.pathname === "/recent" || window.location.pathname === "/recent/") {
+        renderOfflineRecent(database);
+        return;
+      }
       if (snapshotPresentation.boardPathFromPathname(window.location.pathname)) {
         renderOfflineBoard(database);
         window.addEventListener("popstate", function () {
