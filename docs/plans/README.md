@@ -9,6 +9,7 @@ workflow meaning. Missing steps are not reconstructed. Standalone assessments,
 checklists, and proposals remain at the top level or in the collections below.
 
 ## Awaiting review before merge
+- [Time format, 12-hour or 24-hour](time_format/time_format_step1_solution_assessment.md) — staged, Step 1 approved 2027-01-02 (Option B assumed): a site default and a personal choice for every clock time a reader sees. No storage changes.
 - [Message times in conversations](dm_timestamps/dm_timestamps_step4_implementation_summary.md) — staged, built, awaiting merge and a phone try: one setting with three values (Off, On, On tap) shows the time of each private message. No storage changes.
 - [Plainer rows on the Toys page](toy_row_plain/toy_row_plain_one_shot.md) — one-shot, 2027-01-01: built, awaiting merge. One line between toys, the small links under the description, no licence line; also fixes a smoke test that broke at the new year. No storage changes.
 - [Site content for a toy](toy_data/toy_data_step4_implementation_summary.md) — staged, 2027-01-01: merged (PR #814). A toy whose pack asks is given the replies of one thread an operator chooses (`FORUM_TOY_DATA_ENABLED`, off by default). For the Prayer Wheel's prayers. No storage changes.

@@ -1,10 +1,10 @@
 > **Feature plan:** [Step 1](./time_format_step1_solution_assessment.md) · [Step 2](./time_format_step2_feature_description.md) · [Step 3](./time_format_step3_development_plan.md) · [Step 4](./time_format_step4_implementation_summary.md)
 
 Debug mode: enabled (`.railspike_debug_on`)
-Effort study: railspike-effort / `v3/time_format` ([ledger](./effort_ledger/time_format.md)), standing enrollment P2
+Effort study: railspike-effort / `v3/time_format` ([ledger](../effort_ledger/time_format.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.40**
-Status: Step 1 written 2027-01-02; awaiting approval (question 2 answered: zenmemes.com defaults to 24-hour)
+Status: Step 1 approved 2027-01-02. The approval named no option; Option B (recommended) assumed, with the recommended answers to questions 1, 3 and 4. Question 2: zenmemes.com defaults to 24-hour.
 Feedback item: none found in `docs/feedback/items/`. Follows `v3/dm_timestamps` (PR #819, merged).
 
 # Step 1: Solution Assessment — Time format (12-hour or 24-hour)
@@ -40,9 +40,9 @@ A reader cannot choose 12-hour or 24-hour times, and the site shows both kinds t
 
 ## Concepts touched
 
-- [Site profile](../concepts/site_profile.md): one key added.
-- [Message times setting](../concepts/message_times_setting.md): reads the new value.
-- [Feature flags](../concepts/feature_flags.md): one flag added.
+- [Site profile](../../concepts/site_profile.md): one key added.
+- [Message times setting](../../concepts/message_times_setting.md): reads the new value.
+- [Feature flags](../../concepts/feature_flags.md): one flag added.
 - Candidate concept: time format setting.
 
 ## Option A — Private messages only
