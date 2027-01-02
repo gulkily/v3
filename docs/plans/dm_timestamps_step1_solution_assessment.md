@@ -1,0 +1,106 @@
+> **Feature plan:** [Step 1](./dm_timestamps_step1_solution_assessment.md) · [Step 2](./dm_timestamps_step2_feature_description.md) · [Step 3](./dm_timestamps_step3_development_plan.md) · [Step 4](./dm_timestamps_step4_implementation_summary.md)
+
+Debug mode: enabled
+Effort study: railspike-effort / `v3/dm_timestamps` ([ledger](./effort_ledger/dm_timestamps.md)), standing enrollment P2
+Extended estimates: enabled
+**Cycle estimate: 0.12**
+Status: awaiting approval
+Feedback item: none found for this request in `docs/feedback/items/`. Related: PF-20261111-F57 (Keep and show all of a post's times, untriaged; about posts, not messages).
+
+# Step 1: Solution Assessment — DM timestamps
+
+## Original Query
+
+Please add an option for timestamps in DM (just make it a toggle), full Railspike. Commenting on v3/ZenMemes.
+
+## What exists now
+
+- Every message in a conversation already carries its time (`templates/partials/private_message_item.php`). The `ui_messages` cycle hid it from view; screen readers still read it.
+- A conversation shows day dividers (Today, Yesterday, a date). It shows no time of day.
+- `public/assets/message_time.js` formats message times. For a message older than today it gives "Yesterday" or a date, which repeats the divider.
+- Preferences (`/tools/preferences/`) holds per-browser settings as rows. Each is read before first paint.
+
+## Problem Statement
+
+A reader cannot see when a message in a conversation was sent.
+
+## All options
+
+- Off by default. The conversation looks as it does now until the toggle is on.
+- With the toggle on, each message shows its time of day (for example 14:05) in small text. The full date and time stay on hover and for screen readers.
+- The choice is saved in this browser only, and is applied before first paint.
+- New feature flag `FORUM_PRIVATE_MESSAGE_TIMES_ENABLED` ("Message times"), on by default, site-mutable. With the flag off there is no toggle and no times.
+- The Messages list is not changed. It already shows a time per row.
+
+## Concepts touched
+
+- [Feature flags](../concepts/feature_flags.md): one flag added.
+- [Private message history](../concepts/private_message_history.md): read; not changed.
+- [Layer setting](../concepts/layer_setting.md): only if the toggle should follow the π button (open question 3).
+
+## Option A — Row in Preferences
+
+**Estimate: 0.12**
+
+Storage changes: none.
+
+Preferences gets one row, "Message times", with Off and On, like "Open links beside". The conversation page reads the setting before paint and shows or hides the times.
+
+- Pro: the smallest change. Reuses the Preferences row, its storage pattern and the existing time element.
+- Pro: adds no control to the conversation.
+- Con: the toggle is two taps away from the conversation (Tools, Preferences).
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Option B — Toggle in the conversation header
+
+**Estimate: 0.18**
+
+Storage changes: none.
+
+The conversation header gets one small clock button beside the name. A tap shows or hides the times at once and saves the choice. Preferences gets the same row as Option A, so the setting is listed with the others.
+
+- Pro: one tap, in the place where the times are wanted.
+- Con: one more control in a header that was cleaned in `ui_messages`.
+- Con: a new icon button to draw and check in every theme.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Option C — Tap a message to show its time
+
+**Estimate: 0.15**
+
+Storage changes: none.
+
+No setting. A tap on a message shows its time under it; a second tap hides it.
+
+- Pro: nothing to find or configure.
+- Con: not a toggle, so not what was asked. Shows one time, not all.
+- Con: a tap on a message competes with selecting text.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Recommendation
+
+Option A, as a complete vertical slice: set Message times to On in Preferences, open a conversation, and see a time on each message. Option B's header button can follow as a one-shot if the row proves too far away.
+
+## Open questions
+
+1. "Is the toggle a row in Preferences, or a button in the conversation?" Recommended: a row in Preferences (Option A).
+2. "Does a run of messages from one sender show a time on each message, or one time for the run?" Recommended: each message.
+3. "Does the toggle show for everyone, or only in the advanced layer?" Recommended: everyone.
+
+## Risks
+
+- First paint. The times must not appear after the page has painted. The setting is read by the same pre-paint script pattern as the other Preferences rows.
+- Density. `ui_messages` aimed for many short messages per screen. The time sits on the message's last line where it fits, so a short message stays one line.
+
+## Effort snapshot
+
+`v3/dm_timestamps` · Step 1 intake and handoff · 2027-01-02 UTC · rater: Claude (single, exposed; repository inspected before rating) · **0.12** for Option A (B 0.18, C 0.15; alternatives, not summed) · scope v1 from `304cb36` · reference R1 · measured time unknown.
+
+## Enhancement Requests
+
+None.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
