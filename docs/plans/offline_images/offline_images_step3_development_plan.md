@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / `v3/offline_images` ([ledger](../effort_ledger/offline_images.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.80**
-Status: awaiting approval (revision 1, 2027-01-02: numbered packs of 1,440,000 bytes; a full pack is closed and kept)
+Status: Step 3 approved 2027-01-02 ("approved step 3"), as revision 1: numbered packs of 1,440,000 bytes; a full pack is closed and kept; a device keeps the newest two packs
 Step 2: approved 2027-01-02, commit `530c837`.
 Feedback item: PF-20261111-F14 (Better offline image presentation).
 
