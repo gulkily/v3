@@ -128,7 +128,12 @@ final class ImageContentTest
             $this->reject(fn () => $backup->export('images', str_repeat('0', 40)));
             unlink($store->resolve($ref));
             $this->reject(fn () => $backup->export('images', $head));
-            $this->reject(fn () => $backup->export('tar.gz', $head));
+            // The content backup holds no image bytes, so a missing image does not hold it back
+            // (missing_image_backup): it is still made, and it lists the image that is missing.
+            $content = $backup->export('tar.gz', $head); $archives[] = $content['path'];
+            assertSame($images['revision'], $content['revision']);
+            $listed = (new PharData($content['path']))['repository/' . \ForumRewrite\Images\ImageBackup::MISSING_IMAGES_PATH]->getContent();
+            assertStringContains(ImageReference::filename($ref), $listed);
         } finally {
             foreach ($archives as $path) { @unlink($path); }
             \ForumRewrite\Images\ImageBackup::removeTree($base);

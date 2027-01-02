@@ -87,10 +87,20 @@ final class OfflineImagePackSyncTest
             (new OfflineImagePackSync($store, $packs))->sync($archive);
             assertTrue($packs->newest() >= 2);
             $first = $packs->read(1);
-            // ImageStore::remove clears the original; the archive still names it until the next publish.
-            $store->remove($references[1]);
-            $packs->blank($references[1]['sha256']);
+            // ImageStore::remove clears the original and blanks the pack copy; the archive still names it until the next publish.
+            $copy = substr($first, $packs->entries(1)[0]['offset'], $packs->entries(1)[0]['length']);
+            assertSame(true, $store->remove($references[1]));
             assertSame(strlen($first), $packs->size(1));
+            assertSame('Blank', $packs->entries(1)[0]['kind']);
+            foreach (range(1, $packs->newest()) as $pack) {
+                assertSame(false, str_contains($packs->read($pack), $copy));
+            }
+            $newest = $packs->entries($packs->newest());
+            assertSame(['Gone', $references[1]['sha256']], [$newest[count($newest) - 1]['kind'], $newest[count($newest) - 1]['sha256']]);
+            // An image in the newest pack is removed the same way, and removing with no pack copy is quiet.
+            assertSame(true, $store->remove($references[3]));
+            assertSame(false, $packs->has($references[3]['sha256']));
+            assertSame(false, $store->remove($references[3]));
             assertSame(0, (new OfflineImagePackSync($store, $packs))->sync($archive)['added']);
             assertSame(false, $packs->has($references[1]['sha256']));
         } finally {

@@ -56,3 +56,21 @@ Step 4 entry · 2027-01-02 UTC · Claude (single, exposed) · **0.80** reaffirme
 - Estimate details: original scope as Step 3 Stage 2; retrospective is higher because of the skip list.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 3 - A removed image leaves its pack at once
+
+**Original estimate: 0.05**
+**Retrospective: 0.07**
+
+- Changes:
+  - `ImageStore::remove` calls `OfflineImagePacks::blank` after it clears the thumbnails and published copies.
+  - `tests/ImageContentTest.php`: one stale check corrected (see Notes).
+- Verification:
+  - `./v3 test --smoke OfflineImagePackSyncTest ImageServingTest ImageContentTest`: the smoke set passed; `ImageContentTest::testBackupInventoriesAndRejectsMissingOrMismatchedPairs` failed. Failed, then fixed (see Notes).
+  - `./v3 test OfflineImagePackSyncTest ImageServingTest ImageContentTest MissingImageBackupTest` after the fix: all passed. Passed. The full suite was not run.
+  - Covers: after `ImageStore::remove`, the tile's bytes are in no pack, the pack that held it has the same length, its entry reads `Blank`, the newest pack ends with a `Gone` entry for the image; the same for an image in the newest pack; a removal with no pack copy is quiet.
+- Notes:
+  - Baseline failure, fixed here under the project rule: `ImageContentTest::testBackupInventoriesAndRejectsMissingOrMismatchedPairs` failed on `main` at `139af93`, before this cycle's changes. Its last check expected the content backup (`tar.gz`) to be refused when an original is missing. Since `missing_image_backup`, the content backup is made and lists the image in `missing-images.txt`; only the image backup refuses. The check now asserts that.
+- Estimate details: original scope as Step 3 Stage 3; retrospective is higher because of the baseline test fix.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
