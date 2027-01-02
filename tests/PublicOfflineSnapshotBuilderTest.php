@@ -144,7 +144,7 @@ final class PublicOfflineSnapshotBuilderTest
                 $peaks[]=(int)$match[1];
             } finally { foreach (glob($source.'*') ?: [] as $path) @unlink($path); }
         }
-        assertTrue($peaks[1] <= $peaks[0]+4*1024*1024,'Fixed snapshot selection must not retain all candidate rows.');
+        assertTrue($peaks[1] <= $peaks[0]+4*1024*1024,'Snapshot selection must not retain all candidate rows, also when every thread is kept.');
     }
 
     /** offline_public_navigation: the archive carries Recent's list, chosen by the live page's own query. */

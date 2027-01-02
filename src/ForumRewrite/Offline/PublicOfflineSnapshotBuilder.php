@@ -19,6 +19,9 @@ final class PublicOfflineSnapshotBuilder
     private array $excluded = [];
     public function __construct(private readonly ?string $projectRoot = null) {}
 
+    /** Every public thread (offline_public_navigation): all that a reader browses is on the device. */
+    public const EVERY_THREAD = PHP_INT_MAX;
+    /** An optional cap for a site whose archive grows too large: pinned threads plus this many of the newest. */
     public const DEFAULT_THREAD_LIMIT = 200;
     public const DEFAULT_MAX_BYTES = 100 * 1024 * 1024;
 
@@ -28,7 +31,7 @@ final class PublicOfflineSnapshotBuilder
     public function build(
         string $sourcePath,
         string $targetPath,
-        int $threadLimit = self::DEFAULT_THREAD_LIMIT,
+        int $threadLimit = self::EVERY_THREAD,
         int $maxBytes = self::DEFAULT_MAX_BYTES,
     ): array {
         if (!is_file($sourcePath)) throw new RuntimeException('Offline snapshot source database does not exist.');
@@ -69,11 +72,11 @@ final class PublicOfflineSnapshotBuilder
             $exclude = $snapshot->prepare('INSERT INTO excluded_posts (post_id) VALUES (?)');
             foreach (array_keys($this->excluded) as $id) $exclude->execute([$id]);
             $generatedAt = gmdate('Y-m-d\TH:i:s\Z');
-            $snapshotThreads = $this->snapshotThreadRows($source, $threadLimit);
+            $snapshotThreads = $this->selectedThreadRows($source, $threadLimit);
             $this->writeMetadata($snapshot, [
                 'snapshot_version' => self::SNAPSHOT_VERSION,
                 'generated_at' => $generatedAt,
-                'thread_limit' => (string) $threadLimit,
+                'thread_limit' => $threadLimit === self::EVERY_THREAD ? 'all' : (string) $threadLimit,
                 'max_bytes' => (string) $maxBytes,
             ]);
 
@@ -279,20 +282,33 @@ final class PublicOfflineSnapshotBuilder
      */
     private function snapshotThreadRows(PDO $source, int $recentThreadLimit): array
     {
-        $pinned = [];
-        $recent = [];
+        return iterator_to_array($this->selectedThreadRows($source, $recentThreadLimit), false);
+    }
+
+    /**
+     * The same selection, one row at a time: pinned threads in a first pass, then the newest others
+     * up to the limit. Nothing is held between rows, so an archive of every thread stays within memory.
+     *
+     * @return \Generator<int, array<string, mixed>>
+     */
+    private function selectedThreadRows(PDO $source, int $recentThreadLimit): \Generator
+    {
         foreach ($this->visibleThreadRows($source) as $row) {
             if ($this->isPinned($row)) {
-                $pinned[] = $row;
-                continue;
-            }
-
-            if (count($recent) < $recentThreadLimit) {
-                $recent[] = $row;
+                yield $row;
             }
         }
-
-        return [...$pinned, ...$recent];
+        $recent = 0;
+        foreach ($this->visibleThreadRows($source) as $row) {
+            if ($this->isPinned($row)) {
+                continue;
+            }
+            if ($recent >= $recentThreadLimit) {
+                return;
+            }
+            $recent++;
+            yield $row;
+        }
     }
 
     /** @param array<string, mixed> $thread */

@@ -55,3 +55,23 @@ Planning history: Step 1 approved 2026-11-29 (on main since the 2026-12-14 triag
   - Thumbnails are left out: image files are not in the archive.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 3 - The archive holds every public thread
+
+**Original estimate: 0.10**
+
+**Retrospective stage work: 0.15**
+
+- Changes:
+  - `PublicOfflineSnapshotBuilder::build()` keeps every visible thread by default (`EVERY_THREAD`). `DEFAULT_THREAD_LIMIT` (200) stays as an optional cap, and the update file still holds the 20 newest threads.
+  - Threads are now selected one row at a time (`selectedThreadRows()`), pinned first, so memory does not grow with the thread count. `snapshotThreadRows()` returns the same rows as before.
+  - `metadata.thread_limit` reads `all`.
+  - `tests/Support/offline_selection_memory.php` now expects every thread and its Recent row.
+- Verification:
+  - `./v3 test PublicOfflineSnapshotBuilderTest PublicOfflineSnapshotManifestTest OfflineSnapshotPublisherTest MembersOfflineSnapshotTest`: passed (14 tests).
+  - Synthetic build, 2 KB posts: 1,000 threads give 6.6 MB at 4 MB peak memory; 10,000 threads give 65.5 MB at 8 MB peak memory.
+- Notes:
+  - **Blocked: the zenmemes.com size is not measured.** This session has no production data. Public pages show that Recent has between 100 and 149 pages, so 5,000 to 7,500 posts. At the 2026-12-08 density (1.4 MB for about 200 threads) the full archive is likely 6 to 12 MB. That range crosses the plan's 10 MB stop, so the maintainer must measure before the flag's default ships. Stages 4 and 5 do not depend on the number; they work with any thread limit.
+  - The size limit stays at 100 MB. A site above it fails the build with the existing error.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*

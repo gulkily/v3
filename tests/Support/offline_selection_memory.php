@@ -19,7 +19,9 @@ $pdo->commit();$pdo=null;
 $result=(new PublicOfflineSnapshotBuilder())->build($source,$source.'.snapshot');
 $snapshot=new PDO('sqlite:'.$source.'.snapshot');
 $ids=$snapshot->query('SELECT root_post_id FROM threads ORDER BY root_post_id')->fetchAll(PDO::FETCH_COLUMN);
-$expected=['offline-000001'];
-for($i=$count-199;$i<=$count;$i++)$expected[]=sprintf('offline-%06d',$i);
-if($result['thread_count']!==201 || $result['post_count']!==201 || $ids!==$expected)throw new RuntimeException('Snapshot selection/content changed');
-echo "Records: $count\nSelected: 201\nPeak bytes: ".memory_get_peak_usage(true)."\n";
+// Every public thread is kept (offline_public_navigation), one row at a time.
+$expected=[];
+for($i=1;$i<=$count;$i++)$expected[]=sprintf('offline-%06d',$i);
+$recent=(int)$snapshot->query('SELECT COUNT(*) FROM recent_rows')->fetchColumn();
+if($result['thread_count']!==$count || $result['post_count']!==$count || $ids!==$expected || $recent!==$count)throw new RuntimeException('Snapshot selection/content changed');
+echo "Records: $count\nSelected: $count\nSize bytes: ".$result['size_bytes']."\nPeak bytes: ".memory_get_peak_usage(true)."\n";
