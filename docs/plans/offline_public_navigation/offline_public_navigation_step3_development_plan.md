@@ -1,6 +1,6 @@
 > **Feature plan:** [Step 1](./offline_public_navigation_step1_solution_assessment.md) · [Step 2](./offline_public_navigation_step2_feature_description.md) · [Step 3](./offline_public_navigation_step3_development_plan.md) · [Step 4](./offline_public_navigation_step4_implementation_summary.md)
 
-Status: Step 3 written 2027-01-01; awaiting approval. Step 2 approved 2027-01-01 (revision 1). Step 1 approved 2026-11-29 (Option A).
+Status: Step 3 approved 2027-01-01 22:38 Eastern ("approved step 3"); Step 4 in progress. Step 2 approved 2027-01-01 (revision 1). Step 1 approved 2026-11-29 (Option A).
 
 Debug mode: enabled\
 Effort study: railspike-effort / v3/offline_public_navigation · [ledger](../effort_ledger/offline_public_navigation.md)\
