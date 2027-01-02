@@ -772,6 +772,21 @@
         });
         database.run("INSERT OR REPLACE INTO metadata (key, value) VALUES ('snapshot_version', '5')");
       }
+      // Recent's list (offline_public_navigation). An update holds the rows of its own threads, so
+      // those threads' rows are replaced. A base without the list never gets a partial one, and an
+      // update without it (the flag went off) retires the base's list.
+      var hasRecent = function (source) { return Boolean(source.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'recent_rows'")[0]); };
+      if (hasRecent(database) && !hasRecent(update)) {
+        database.run("DROP TABLE recent_rows");
+      } else if (hasRecent(database)) {
+        if (threads) threads.values.forEach(function (row) { database.run("DELETE FROM recent_rows WHERE thread_id = ?", [row[0]]); });
+        var recent = update.exec("SELECT post_id, thread_id, created_at, item_json FROM recent_rows")[0];
+        if (recent) recent.values.forEach(function (row) {
+          database.run("INSERT OR REPLACE INTO recent_rows (post_id, thread_id, created_at, item_json) VALUES (?, ?, ?, ?)", row);
+        });
+        database.run("DELETE FROM recent_rows WHERE post_id NOT IN (SELECT post_id FROM posts)");
+        database.run("INSERT OR REPLACE INTO metadata (key, value) VALUES ('snapshot_version', '6')");
+      }
       database.run("COMMIT");
     } catch (error) { database.run("ROLLBACK"); throw error; }
   };

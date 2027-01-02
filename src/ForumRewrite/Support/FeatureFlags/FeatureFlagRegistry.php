@@ -105,6 +105,7 @@ final class FeatureFlagRegistry
     public const PACK_FONTS_ENABLED = 'FORUM_PACK_FONTS_ENABLED';
     public const TOYS_ENABLED = 'FORUM_TOYS_ENABLED';
     public const TOY_DATA_ENABLED = 'FORUM_TOY_DATA_ENABLED';
+    public const OFFLINE_RECENT_ENABLED = 'FORUM_OFFLINE_RECENT_ENABLED';
     public const PAGE_TIMING_ENABLED = 'FORUM_PAGE_TIMING_ENABLED';
     public const THEME_MENU_ENABLED = 'FORUM_THEME_MENU_ENABLED';
     public const POLLYANNA_MESSAGES_ENABLED = 'FORUM_POLLYANNA_MESSAGES_ENABLED';
@@ -125,7 +126,7 @@ final class FeatureFlagRegistry
             self::READING_MARGINS_ENABLED, self::DRAGGABLE_WINDOWS_ENABLED, self::OPEN_BESIDE_ENABLED, self::BESIDE_STACK_ENABLED, self::GUESTBOOK_ENABLED, self::ZEN_STRIP_ENABLED, self::DISCOVERIES_HOME_ENABLED, self::POST_RECORDS_ENABLED,
             self::PENDING_CHIP_APPROVAL_ENABLED, self::USAGE_REPORTS_ENABLED, self::VISIT_HISTORY_ENABLED, self::PLEDGES_ENABLED, self::THREAD_PORT_ENABLED, self::THREAD_PORT_GUESTS_ENABLED,
             self::FAST_NAVIGATION_ENABLED, self::NAV_CACHED_COPY_ENABLED, self::NEXT_PAGE_PREFETCH_ENABLED, self::LOADING_INDICATOR_ENABLED, self::QDB_QUEUE_ENABLED, self::BACKLOG_ENABLED, self::PUSH_ENABLED, self::OWA_RESUME_ENABLED, self::OWA_INSTANT_LAUNCH_ENABLED, self::THREE_TAPS_ENABLED,
-            self::PACK_FONTS_ENABLED, self::PAGE_TIMING_ENABLED, self::TOYS_ENABLED, self::TOY_DATA_ENABLED, self::THEME_MENU_ENABLED],
+            self::PACK_FONTS_ENABLED, self::PAGE_TIMING_ENABLED, self::TOYS_ENABLED, self::TOY_DATA_ENABLED, self::OFFLINE_RECENT_ENABLED, self::THEME_MENU_ENABLED],
         'RENDERING' => [self::COLLAPSE_SAME_AUTHOR_POSTS_ENABLED, self::SPEAKER_BYLINE_ENABLED, self::STATIC_DETAIL_PAGES_ENABLED, self::STATIC_PROFILE_PAGES_ENABLED,
             self::MEDIA_EMBEDS_ENABLED, self::MEDIA_EMBEDS_FIRST_LINE_TITLES_ENABLED, self::MEDIA_EMBEDS_INLINE_PLAYER_ENABLED, self::MEDIA_EMBEDS_POSTERS_ENABLED, self::MUSIC_SLIDES_ENABLED, self::MUSIC_QUEUE_ENABLED, self::POST_LOCATION_ENABLED, self::POST_MARKDOWN_ENABLED, self::TAG_LINKS_ENABLED,
             self::THREAD_ACTIVITY_DRAWER_ENABLED],
@@ -932,6 +933,16 @@ final class FeatureFlagRegistry
                 self::TOY_DATA_ENABLED,
                 siteMutable: true,
                 requiresEnabledFlag: self::TOYS_ENABLED,
+                group: 'EXPERIENCE',
+                releasedOn: '2027-01-01',
+            ),
+            new FeatureFlagDefinition(
+                self::OFFLINE_RECENT_ENABLED,
+                'Recent opens offline',
+                'Offline, Recent opens from the saved archive, with no earlier visit. The archive holds the Recent list. Off: offline, Recent opens only from a copy kept on an earlier visit.',
+                true,
+                self::OFFLINE_RECENT_ENABLED,
+                siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2027-01-01',
             ),

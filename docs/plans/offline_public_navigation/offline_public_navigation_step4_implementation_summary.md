@@ -35,3 +35,23 @@ Planning history: Step 1 approved 2026-11-29 (on main since the 2026-12-14 triag
   - Not done: the plan adds `recent_entry` to the definition list in AGENTS.md. This session's permission check blocked an edit to AGENTS.md, so the maintainer decides that edit.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 2 - The archive carries the Recent list
+
+**Original estimate: 0.25**
+
+**Retrospective stage work: 0.20**
+
+- Changes:
+  - `FeatureFlagRegistry`: `FORUM_OFFLINE_RECENT_ENABLED`, default on, group Experience.
+  - `PublicOfflineSnapshotBuilder`: `insertRecentRows()` fills a new `recent_rows` table (post ID, thread ID, time, item) in `build()` and `buildUpdate()`. Rows come from `RecentPostRepository::listSql(false)` and `RecentPageController::present()`. Only posts whose thread is in the archive are kept. `SNAPSHOT_VERSION` is 6. The metadata key `recent_rows` holds the row count, `off`, or `unavailable: <reason>`.
+  - `public/assets/offline_reader.js`, `applyUpdate`: replaces the rows of the update's threads; a base without the list never gets a partial one; an update without the list retires the base's list.
+- Verification:
+  - `./v3 test PublicOfflineSnapshotBuilderTest PublicOfflineSnapshotManifestTest OfflineSnapshotPublisherTest MembersOfflineSnapshotTest FeatureFlagEvaluatorTest`: passed (40 tests). New cases: the saved list equals the live list for saved threads; a hidden, retracted, identity, expansion, negative-score and ported-comment post are absent; flag off leaves no table; a source without Recent's columns leaves no table and records why; an update file holds rows of its own threads only.
+  - Smoke set: passed.
+- Notes:
+  - Differs from the plan: an update file carries the Recent rows of its own threads, not the whole list. The whole list would not fit the update's 8 MB limit on a large site. A post hidden in an older thread stays until the next full archive, as its thread copy already does.
+  - The item holds no post body, only the 280-character text Recent shows.
+  - Thumbnails are left out: image files are not in the archive.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*

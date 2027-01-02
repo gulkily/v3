@@ -28,7 +28,7 @@ final class PublicOfflineSnapshotBuilderTest
             assertSame('0', (string) $snapshot->query("SELECT COUNT(*) FROM posts WHERE post_id = 'reply-hidden'")->fetchColumn());
             assertSame('0', (string) $snapshot->query("SELECT COUNT(*) FROM threads WHERE root_post_id IN ('thread-hidden', 'thread-bootstrap')")->fetchColumn());
             assertSame('0', (string) $snapshot->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'post_analyses'")->fetchColumn());
-            assertSame('1', (string) $snapshot->query("SELECT COUNT(*) FROM metadata WHERE key = 'snapshot_version' AND value = '5'")->fetchColumn());
+            assertSame('1', (string) $snapshot->query("SELECT COUNT(*) FROM metadata WHERE key = 'snapshot_version' AND value = '6'")->fetchColumn());
             assertTrue($result['size_bytes'] <= PublicOfflineSnapshotBuilder::DEFAULT_MAX_BYTES);
             assertSame((string) PublicOfflineSnapshotBuilder::DEFAULT_MAX_BYTES, (string) $snapshot->query("SELECT value FROM metadata WHERE key = 'max_bytes'")->fetchColumn());
             assertSame(3, $result['public_key_count']);
@@ -145,6 +145,105 @@ final class PublicOfflineSnapshotBuilderTest
             } finally { foreach (glob($source.'*') ?: [] as $path) @unlink($path); }
         }
         assertTrue($peaks[1] <= $peaks[0]+4*1024*1024,'Fixed snapshot selection must not retain all candidate rows.');
+    }
+
+    /** offline_public_navigation: the archive carries Recent's list, chosen by the live page's own query. */
+    public function testRecentRowsAreTheLiveRecentListForSavedThreads(): void
+    {
+        [$sourcePath, $targetPath, $source] = $this->recentSource();
+        try {
+            $result = (new PublicOfflineSnapshotBuilder())->build($sourcePath, $targetPath);
+            $snapshot = new PDO('sqlite:' . $targetPath);
+            $saved = $snapshot->query('SELECT post_id FROM recent_rows ORDER BY created_at DESC, post_id DESC')->fetchAll(PDO::FETCH_COLUMN);
+            $savedThreads = $snapshot->query('SELECT root_post_id FROM threads')->fetchAll(PDO::FETCH_COLUMN);
+            $live = [];
+            foreach (\ForumRewrite\ReadModel\RecentPostRepository::page($source, 1, 50)['items'] as $item) {
+                if ($item['context_id'] !== null && in_array($item['thread_id'], $savedThreads, true)) $live[] = $item['post_id'];
+            }
+
+            assertTrue($live !== []);
+            assertSame($live, $saved);
+            foreach (['hidden', 'removed', 'bootstrap', 'expansion', 'flagged-reply', 'ported-comment', 'hidden-context', 'missing-context'] as $id) {
+                assertTrue(!in_array($id, $saved, true));
+            }
+            assertTrue(in_array('ported-root', $saved, true));
+            assertSame((string) count($saved), (string) $snapshot->query("SELECT value FROM metadata WHERE key = 'recent_rows'")->fetchColumn());
+            $item = json_decode((string) $snapshot->query("SELECT item_json FROM recent_rows WHERE post_id = 'reply-2'")->fetchColumn(), true);
+            assertSame('/threads/old-thread#post-reply-2', $item['href']);
+            assertSame('Subject old-thread', $item['context_title']);
+            assertSame(true, $item['is_reply']);
+            assertTrue(!array_key_exists('body', $item) && !array_key_exists('continues_thread', $item));
+            assertTrue($result['size_bytes'] > 0);
+        } finally {
+            $source = null;
+            @unlink($sourcePath);
+            @unlink($targetPath);
+        }
+    }
+
+    public function testRecentRowsAreLeftOutWithTheFlagOffAndForASourceWithoutRecentColumns(): void
+    {
+        [$sourcePath, $targetPath, $source] = $this->recentSource();
+        $source = null;
+        $flag = \ForumRewrite\Support\FeatureFlags\FeatureFlagRegistry::OFFLINE_RECENT_ENABLED;
+        $old = getenv($flag);
+        $legacyPath = $sourcePath . '.legacy';
+        try {
+            putenv($flag . '=false');
+            (new PublicOfflineSnapshotBuilder())->build($sourcePath, $targetPath);
+            $snapshot = new PDO('sqlite:' . $targetPath);
+            assertSame('0', (string) $snapshot->query("SELECT COUNT(*) FROM sqlite_master WHERE name = 'recent_rows'")->fetchColumn());
+            assertSame('off', (string) $snapshot->query("SELECT value FROM metadata WHERE key = 'recent_rows'")->fetchColumn());
+            $snapshot = null;
+            $old === false ? putenv($flag) : putenv($flag . '=' . $old);
+
+            $this->createSource($legacyPath);
+            (new PublicOfflineSnapshotBuilder())->build($legacyPath, $targetPath);
+            $snapshot = new PDO('sqlite:' . $targetPath);
+            assertSame('0', (string) $snapshot->query("SELECT COUNT(*) FROM sqlite_master WHERE name = 'recent_rows'")->fetchColumn());
+            assertTrue(str_starts_with((string) $snapshot->query("SELECT value FROM metadata WHERE key = 'recent_rows'")->fetchColumn(), 'unavailable: '));
+        } finally {
+            $old === false ? putenv($flag) : putenv($flag . '=' . $old);
+            @unlink($sourcePath);
+            @unlink($targetPath);
+            @unlink($legacyPath);
+        }
+    }
+
+    public function testAnUpdateFileCarriesTheRecentRowsOfItsOwnThreads(): void
+    {
+        [$sourcePath, $targetPath, $source] = $this->recentSource();
+        $source = null;
+        try {
+            (new PublicOfflineSnapshotBuilder())->buildUpdate($sourcePath, $targetPath);
+            $snapshot = new PDO('sqlite:' . $targetPath);
+            assertSame('0', (string) $snapshot->query('SELECT COUNT(*) FROM recent_rows WHERE thread_id NOT IN (SELECT root_post_id FROM threads)')->fetchColumn());
+            assertTrue((int) $snapshot->query('SELECT COUNT(*) FROM recent_rows')->fetchColumn() > 0);
+        } finally {
+            @unlink($sourcePath);
+            @unlink($targetPath);
+        }
+    }
+
+    /** A real read model with RecentPostFixture's posts, their thread rows, and a flagged reply and a ported thread. @return array{string, string, PDO} */
+    private function recentSource(): array
+    {
+        require_once __DIR__ . '/Support/RecentPostFixture.php';
+        $suffix = bin2hex(random_bytes(6));
+        $sourcePath = sys_get_temp_dir() . '/forum-offline-recent-source-' . $suffix . '.sqlite3';
+        $pdo = new PDO('sqlite:' . $sourcePath);
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        foreach (\ForumRewrite\ReadModel\ReadModelSchema::statements() as $statement) $pdo->exec($statement);
+        RecentPostFixture::seed($pdo);
+        $post = $pdo->prepare('INSERT INTO posts (post_id,thread_id,parent_id,created_at,subject,body,board_tags_json,sequence_number,author_label,is_hidden,attribution_counted,post_score_total,ported_from) VALUES (?,?,?,?,?,?,?,?,?,0,1,?,?)');
+        $post->execute(['flagged-reply', 'old-thread', 'old-thread', '2026-10-31T00:00:00Z', null, 'Flagged text', '[]', 9, 'guest', -1, null]);
+        $post->execute(['ported-root', 'ported-root', null, '2026-10-31T01:00:00Z', 'Ported thread', 'Ported body', '[]', 1, 'pg on Hacker News', 0, 'https://news.ycombinator.com/item?id=1']);
+        $post->execute(['ported-comment', 'ported-root', 'ported-root', '2026-10-31T02:00:00Z', null, 'Ported comment', '[]', 2, 'x on Hacker News', 0, 'https://news.ycombinator.com/item?id=2']);
+        $pdo->exec("UPDATE posts SET sequence_number = rowid");
+        $pdo->exec("INSERT INTO threads (root_post_id, root_post_created_at, last_activity_at, subject, body_preview, reply_count, last_post_id, board_tags_json, thread_labels_json)
+            SELECT post_id, created_at, created_at, subject, substr(body, 1, 200), 0, post_id, board_tags_json, '[]' FROM posts WHERE post_id = thread_id");
+
+        return [$sourcePath, sys_get_temp_dir() . '/forum-offline-recent-target-' . $suffix . '.sqlite3', $pdo];
     }
 
     private function createSource(string $path): void
