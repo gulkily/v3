@@ -72,3 +72,21 @@ Branch: `feat/dm-timestamps`, from `origin/main` at `cde0109`. Planning commits 
   - No pointer cursor was added to messages, so the default conversation looks the same as before.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 4 - Clock button in the conversation header
+
+**Original estimate: 0.05**
+**Retrospective stage work: 0.05**
+
+- Changes:
+  - `private_message_conversation.php`: one button, "Message times", in `conversation-head`, rendered only with the flag on. An inline script after it sets `aria-pressed` before paint.
+  - `private_message_conversation.css`: a third header column; the button is outlined for On tap, ringed with a tinted face for On, and hidden for Off. It uses `currentColor` only.
+  - `private_message_conversation.js`: a tap switches `on` and `tap`, saves the value (On tap removes the key), and clears the tapped set when it changes to On. A `storage` listener applies a change from Preferences or another tab.
+- Verification:
+  - `tests/browser/private_message_redesign.mjs` (Gloss, 390 px and 1280 px): passed. New assertions: the clock is visible, not pressed and at least 44 px in On tap; a tap gives `on`, pressed, four times, and saves `on`; a second page starts at `on` with the clock pressed; a second tap gives `tap`, no times, no saved value, and the second page follows; `off` set in the second page hides the clock in the first, also after a reload.
+  - Header screenshots looked at for both states.
+  - `./v3 test --smoke PrivateMessagePageControllerTest PrivateMessageReleaseIsolationTest`: 547 run, 547 passed.
+- Notes:
+  - Recovery: a failed save is ignored; the choice holds for the open page.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*

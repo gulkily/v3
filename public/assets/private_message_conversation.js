@@ -391,6 +391,32 @@
       event.preventDefault();
       toggle(event.target);
     });
+    // The clock button switches between On and On tap. Off is chosen, and left, in Preferences.
+    const button = root.querySelector('[data-role="message-times-toggle"]');
+    const storageKey = (window.forumBrowserRuntime || {}).messageTimesStorageKey || '';
+    function setMode(mode) {
+      // Going to On starts On tap afresh the next time: no tapped times are carried over.
+      if (mode === 'on') shown.clear();
+      document.documentElement.setAttribute('data-message-times', mode);
+      if (button) button.setAttribute('aria-pressed', mode === 'on' ? 'true' : 'false');
+      applyTimes(root);
+    }
+    if (button) button.addEventListener('click', function () {
+      const mode = timesMode() === 'on' ? 'tap' : 'on';
+      setMode(mode);
+      // Not saved (private browsing, storage full): the choice still holds for this page.
+      try {
+        if (mode === 'tap') localStorage.removeItem(storageKey); else localStorage.setItem(storageKey, mode);
+      } catch (error) {}
+    });
+    // A change made in Preferences or in another tab.
+    window.addEventListener('storage', function (event) {
+      if (!storageKey || (event.key !== null && event.key !== storageKey)) return;
+      let saved = null;
+      try { saved = localStorage.getItem(storageKey); } catch (error) {}
+      const mode = saved === 'on' || saved === 'off' ? saved : 'tap';
+      if (mode !== timesMode()) setMode(mode);
+    });
     applyTimes(root);
   }
   function bind(root) {

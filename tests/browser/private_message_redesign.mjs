@@ -245,6 +245,42 @@ try {
     await page.reload();
     await settled();
 
+    // The clock button: outlined for On tap, pressed for On, and absent for Off. It and a second tab share one saved value.
+    const clock = page.getByRole('button', { name: 'Message times' });
+    assert.equal(await clock.isVisible(), true, `${label}: the clock shows with On tap`);
+    assert.equal(await clock.getAttribute('aria-pressed'), 'false');
+    const clockBox = await clock.boundingBox();
+    assert.ok(clockBox.width >= 44 && clockBox.height >= 44, `${label}: the clock is a 44px target`);
+    await message(1).locator('pre').click();
+    await clock.click();
+    assert.equal(await timesMode(), 'on');
+    assert.equal(await clock.getAttribute('aria-pressed'), 'true');
+    assert.equal((await drawnTimes()).length, 4, `${label}: the clock shows every time`);
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), timesKey), 'on', `${label}: the clock saves On`);
+    const second = await context.newPage();
+    await second.goto(base + '/messages/conversation/bob');
+    assert.equal(await second.evaluate(() => document.documentElement.dataset.messageTimes), 'on', `${label}: a new page starts from the saved value`);
+    assert.equal(await second.getByRole('button', { name: 'Message times' }).getAttribute('aria-pressed'), 'true', `${label}: the clock is drawn pressed`);
+    await clock.click();
+    assert.equal(await timesMode(), 'tap');
+    assert.deepEqual(await drawnIds(), [], `${label}: back from On, no tapped time is carried over`);
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), timesKey), null, `${label}: On tap is the absence of a saved value`);
+    await second.waitForFunction(() => document.documentElement.dataset.messageTimes === 'tap');
+    assert.equal(await second.getByRole('button', { name: 'Message times' }).getAttribute('aria-pressed'), 'false', `${label}: the second tab follows`);
+    await second.evaluate(key => localStorage.setItem(key, 'off'), timesKey);
+    await page.waitForFunction(() => document.documentElement.dataset.messageTimes === 'off');
+    assert.equal(await clock.isVisible(), false, `${label}: Off hides the clock`);
+    await second.close();
+    await page.reload();
+    assert.equal(await clock.isVisible(), false, `${label}: Off hides the clock from the first paint`);
+    await page.evaluate(key => localStorage.removeItem(key), timesKey);
+    await page.reload();
+    await settled();
+    if (shots) await page.locator('.conversation-head').screenshot({ path: join(shots, `times-head-${theme}-${width}.png`) });
+    await clock.click();
+    if (shots) await page.locator('.conversation-head').screenshot({ path: join(shots, `times-head-on-${theme}-${width}.png`) });
+    await clock.click();
+
     // Sending, then refused: the bubble is faded while sending and keeps its text with Not sent · Retry.
     let releaseSend;
     const held = new Promise(resolve => { releaseSend = resolve; });
