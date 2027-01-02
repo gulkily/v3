@@ -1,6 +1,6 @@
 > **Feature plan:** [Step 1](./offline_public_navigation_step1_solution_assessment.md) · [Step 2](./offline_public_navigation_step2_feature_description.md) · [Step 3](./offline_public_navigation_step3_development_plan.md) · [Step 4](./offline_public_navigation_step4_implementation_summary.md)
 
-Status: parked: device-first and local-first work may cover it (triage 2026-12-14). Brought to main from branch `feat/offline-public-navigation` on 2026-12-14.
+Status: Step 1 approved 2026-11-29; not built
 
 Debug mode: enabled\
 Effort study: railspike-effort / v3/offline_public_navigation · [ledger](../effort_ledger/offline_public_navigation.md)\

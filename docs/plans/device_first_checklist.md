@@ -32,6 +32,7 @@ Read at `5ffe2b0`. Each item re-checks its own part before planning.
 - MVP line: items 1–2c.
 - Related, outside the item list (installed app, 2026-12-17/18): [`owa_never_blank`](./owa_never_blank/owa_never_blank_step4_implementation_summary.md) (PR #695, live) answers every launch from the device when a worker runs and logs launches on Offline Reading; follow-ups `owa_install_fix` (#696), `owa_refresh_once` (#697), `reader_like_quiet` (#698) and `snapshot_retry` (#699) are live, and `reader_online_preview` (#700) is merged, not live. A launch with no worker is still slow: [PF-20261218-F01](../feedback/items/PF-20261218-F01.txt) (overlaps basic-first).
 - Related, outside the item list: [`forte_device_list`](./forte_device_list/forte_device_list_step4_implementation_summary.md) draws Forte's whole board list from `/api/forte_thread_list` (HTTP cache, not the snapshot) with the `forte_row` render definition. When `background_sync` keeps whole lists in the snapshot, Forte can read from it instead (its Step 1 Option B).
+- Related, outside the item list: [`offline_public_navigation`](./offline_public_navigation/offline_public_navigation_step2_feature_description.md) (PF-20261111-F13; Step 1 approved 2026-11-29, Step 2 awaiting approval since 2027-01-01) opens Recent offline from the snapshot. Its Step 2 proposes to convert the Recent row to a `recent_entry` render definition, which is the Recent half of 2c. If approved, 2c keeps Music rows and drawing Recent on the device online.
 
 ## Decisions so far
 
