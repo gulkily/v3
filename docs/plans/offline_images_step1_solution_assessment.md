@@ -3,8 +3,8 @@
 Debug mode: enabled
 Effort study: railspike-effort / `v3/offline_images` ([ledger](./effort_ledger/offline_images.md)), standing enrollment P2
 Extended estimates: enabled
-**Cycle estimate: 0.55**
-Status: awaiting approval (written 2027-01-02)
+**Cycle estimate: 0.75**
+Status: awaiting approval (revision 1, 2027-01-02: Option E, one growing pack of the newest 100 images, existing tile copies)
 Feedback item: PF-20261111-F14 (Better offline image presentation, untriaged) is the closest item. No item asks for saved images by name.
 
 # Step 1: Solution Assessment — Offline images
@@ -116,7 +116,7 @@ Each image gets a 32 px preview of about 0.1 KB, stored in the archive. Offline,
 
 ## Recommendation
 
-Option A, with a copy of 480 px at quality 30.
+Original (2027-01-02), replaced by the revised direction below: Option A, with a copy of 480 px at quality 30.
 
 - It is the only option where every image is on the device and each image is downloaded one time.
 - 480 px fills a phone column. Quality 30 halves the tile's size, to about 8 KB each: 0.5 MB today and about 8 MB at the 1024 image limit.
@@ -125,13 +125,39 @@ Option A, with a copy of 480 px at quality 30.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
 
+## Revised direction (revision 1, 2027-01-02): Option E — one growing pack
+
+**Estimate: 0.75**
+
+Storage changes: none in the read model. One new published pack file. ⚠ The saved archive's `metadata` table gains one row that names the current pack.
+
+The maintainer asked for Option A's result with Option B's single request. He also set the copy and the count. This revision replaces the recommendation above, and the 480 px at quality 30 copy.
+
+- **Copy.** The existing tile from `ThumbnailStore.php` (480 px, quality 80, about 15 KB). No new size.
+- **Count.** The newest 100 public images. That is about 1.5 MB on a device.
+- **Pack.** One file holds the tiles, one after another. Each entry starts with its own name and length, so the file needs no separate list.
+- **New image.** The server adds the tile to the end of the pack. It does not make the pack again.
+- **Device.** The service worker remembers how much of the pack it has. At each refresh it asks for the part after that, in one request. It gets only the new images. With no new image, the answer is empty.
+- **Device limit.** The device keeps the newest 100 images and deletes older ones.
+- **Rebuild.** The pack is made again, with a new name, in two cases: an image in it is removed on the server, or it holds 200 images. The new pack holds the newest 100. The saved archive names the current pack, so a device sees the new name at its next refresh and downloads that pack whole, one time.
+- **Reader.** The offline reader shows a saved tile in the place of "Image unavailable offline". A post whose image is older than the newest 100 keeps the text line.
+
+This is a complete vertical slice: install the app, go offline, open a recent thread, see its image. At 0.75 it fits one cycle.
+
+What it adds over Option A: a pack format, a step that adds to the pack when an image is published, a rebuild step, and a device path that reads a partial answer. What it removes: the new copy size, and the one request for each image.
+
+*— Revised by Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
 ## Open questions
 
-1. "Is the offline copy 480 px at quality 30, or smaller?" Recommended: 480 px at quality 30. See the sample sheet.
-2. "Does a device save every public image, or only the images of the newest threads?" Recommended: every image.
+1. "Is the offline copy 480 px at quality 30, or smaller?" Answered 2027-01-02: "The existing thumbnails are OK." The tile is used.
+2. "Does a device save every public image, or only the images of the newest threads?" Answered 2027-01-02: "the most recent 100 images".
 3. "Do offline Board rows and cards show a thumbnail from the same copy?" Recommended: yes, scaled by the browser.
 4. "Does a tap on an offline image do anything?" Recommended: no. The full image needs a connection.
 5. "Online on a weak connection, does a page show the offline copy while the full image loads?" Recommended: not in this cycle. A swap after first paint conflicts with the first-paint rule.
+6. "After a rebuild, each device downloads the new pack whole, one time (about 1.5 MB). Is that acceptable?" Recommended: yes. It occurs after about 100 new images, or after a removal.
+7. "Is 100 a fixed number, or a site setting?" Recommended: fixed at 100 in this cycle.
+8. "Is 'most recent' the date of the post that holds the image?" Recommended: yes.
 
 ## Risks
 
@@ -139,14 +165,19 @@ Option A, with a copy of 480 px at quality 30.
 - Server load. Up to 1024 copies made at once would stall DreamHost. The copies are made in small batches when the archive is published.
 - Removal. A device that stays offline keeps a removed image until its next refresh. The maintainer accepted this for browser caches in `image_loading` ("best effort to catch up").
 - Private sites. A copy must go through the members check. Direct serving stays off there (PF-20261202-F03).
+- Partial answers (revision 1). On a public site the web server answers a request for part of a file by itself. On a private site the pack goes through the members check, so the application must answer a partial request too.
+- Two writers (revision 1). Two images published at the same moment must not damage the pack. The add step takes a lock, and the device checks each entry's name and length before it saves the entry.
+- Removal (revision 1). A removed image must leave the pack at once, so a removal makes a new pack. Removals are rare.
 - No WebP on the server. Without GD WebP there is no compressed copy. The reader keeps the text line.
 
 ## Effort snapshot
 
 `v3/offline_images` · Step 1 intake and handoff · 2027-01-02 UTC · rater: Claude (single, exposed; repository and production sizes inspected before rating) · **0.55** for Option A (B 0.70, C 0.30, D 0.30; alternatives, not summed) · scope v1 from `1c4cbb4` · reference R1, hashes not re-verified · measured time unknown.
 
+Revision 1 · 2027-01-02 UTC · rater: Claude (single, exposed) · **0.75** for Option E (was 0.55 for Option A) · scope v2: changed scope at the maintainer's request (one growing pack, newest 100, existing tile), not new understanding · reference R1.
+
 ## Enhancement Requests
 
-None.
+- Request: "The existing thumbnails are OK, keep it to the most recent 100 images for the offline store. It would be ideal to have Option A with the addition of it only being 1 request [...] adding to the pack dynamically (and occasionally removing older or rebuilding)" (maintainer, 2027-01-02) / Disposition: in scope; Step 1 revised as Option E / Approval status: awaiting Approved Step 1 / Outcome: revision 1 above.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*

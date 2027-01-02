@@ -26,3 +26,10 @@
 ### Uncertain assessments
 
 - The image count (69) comes from the archive before PR #817, which holds 201 threads. After #817 the archive holds every public thread, so the count will be higher. The 1024 image limit bounds it.
+
+## 2027-01-02 UTC — Step 1 revision 1
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+- `step1_solution_assessment.md`, Review and revision ("combine compatible parts"; "A request for changes does not approve the step"): applied. The maintainer combined A and B with three limits of his own; recorded as Option E, not approved.
+- Uncertain: Step 1 says "no implementation details", but Option E's value is in how the pack grows. The revision describes the pack's behavior (add to the end, ask for the part after, new name on rebuild) and leaves the format to Step 3.
