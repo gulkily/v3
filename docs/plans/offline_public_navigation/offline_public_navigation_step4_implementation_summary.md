@@ -98,3 +98,16 @@ Planning history: Step 1 approved 2026-11-29 (on main since the 2026-12-14 triag
   - No instant-launch path changed.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 5 - A row opens the saved thread at that post
+
+**Original estimate: 0.10**
+
+**Retrospective stage work: 0.03**
+
+- Changes: none in code. `renderOfflineThread()` in `offline_reader.js` already scrolls to `#post-ID` after it draws (added for notification taps). Stage 2 keeps only rows whose thread is in the archive, so every row has a saved thread.
+- Verification:
+  - `tests/browser/offline_recent.mjs`: "offline, a reply row opens the saved thread at that post" passed. The address is the row's link, the post is on the page and its top is in view. "online again, Recent is the live page" passed.
+- Notes: the plan expected a scroll change; inspection found it in place.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
