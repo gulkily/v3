@@ -46,3 +46,27 @@
 ### Uncertain assessments
 
 - Three Step 1 revisions happened in chat before approval. The Step 1 doc kept each revision, so Step 2 could cite "revision 2" alone. Unclear whether superseded revisions should be folded away at approval.
+
+## 2027-01-02 UTC — Step 3
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- `step3_development_plan_do.md`, "Resolve each material risk before dependent work begins": put the pre-paint value in Stage 1 and the tap exclusions at the start of Stage 3. Retain.
+- `step3_development_plan_do.md`, Canonical components bullet per stage: kept "no second time element" visible in Stage 2. Retain.
+- `AGENTS.md`, Tests (smoke plus changed): each stage names its own tests. Retain.
+- `AGENTS.md`, Read-model schema changes (`Storage changes:` line): stated once near the top. Retain.
+
+### Redundant/unnecessary instructions
+
+- `step3_development_plan_do.md` and `_after.md` both restate the attribution-footer rule at length. Consolidate.
+
+### Inapplicable instructions
+
+- Known-user replay stage: Step 2 names no user or environment.
+- Documentation-only scope rules.
+
+### Uncertain assessments
+
+- Stage 6 is verification and documentation, not a vertical slice. It is kept as a stage so the theme pass has an estimate of its own.
