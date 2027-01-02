@@ -96,3 +96,28 @@ Step 4 entry · 2027-01-02 UTC · Claude (single, exposed) · **0.80** reaffirme
 - Estimate details: original scope as Step 3 Stage 4; no revision.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 5 - The device saves the images
+
+**Original estimate: 0.15**
+**Retrospective: 0.18**
+
+- Changes:
+  - `public/service_worker.js`: new owned cache `<prefix>images`, kept across reader updates. `refreshImages()` runs after `refreshSnapshot()` in every reader refresh. It asks `/offline/images/<pack>.pack?from=<place>` for the part it does not have, reads whole entries only, saves each image at `/offline/image/<sha256>` with its pack number, deletes an image for each `Gone` entry, goes on to the next pack when the answer says the pack is closed, and deletes the images of packs older than the newest two. The pack number and place are saved last, as `Key: value` text. A fetch handler answers `/offline/image/<sha256>` from the cache, or 404.
+  - First download: `newest.pack`, then the closed pack before it.
+  - A failure is saved at `/__offline_images_error__` beside the archive's failure, and cleared on the next good refresh.
+  - `OfflineReaderController` and `templates/pages/offline_reader.php`: the reader shell carries `data-offline-images`, which the worker reads (as it reads `data-offline-recent`). Flag off: the worker deletes the images cache.
+  - New `tests/browser/offline_images.mjs` and `tests/Support/offline_images_browser_fixture.php`.
+  - `tests/NextPagePrefetchTest.php`: two stale checks corrected (see Notes).
+- Verification:
+  - `CHROMIUM_PATH=/usr/bin/google-chrome node tests/browser/offline_images.mjs` (Chromium, 375 px): 10 ok. Passed. Covers: a first visit saves every image in the pack and serves it as `image/webp` at 480 px; a refresh with no new image is one request and changes nothing; one new image is one request for a part smaller than 100 KB; a removed image leaves the device; a cut-off entry changes nothing and completes at the next refresh; a line that is not an entry is named, that pack's images are dropped, and the pack is downloaded again; a closed pack takes two requests; a third pack removes the first pack's images; a new device downloads the newest two packs in two requests; flag off means no pack request and no saved image.
+  - `./v3 test --smoke OfflineRecentTest OfflineNavigationWorkerTest OwaInstantLaunchWorkerTest NextPagePrefetchTest`: passed. The full suite was not run.
+  - `node tests/browser/offline_recent.mjs`: ok, twice. One earlier run failed at "online again, Recent is the live page" with `net::ERR_ABORTED`; it passed on `main` and on two more runs here. Not reproduced; recorded as a possible flake.
+- Notes:
+  - Baseline failures, fixed here under the project rule: `NextPagePrefetchTest::testShippedLimits` and `::testNoStorePagesAreNotKeptAndOnlyTheNewestFourStay` failed on `main` at `139af93`. `PREFETCH_LIMIT` in `service_worker.js` is 30 (raised when the Tools pages joined what is fetched ahead); the tests still expected 4. They now check 30.
+  - The browser test counts pack requests through a small pass-through server, because the built-in PHP server does not log requests that its router answers.
+  - The refresh runs when the reader's revision changes, as before. So images arrive with the archive that names them, not sooner.
+  - Not verified: iPhone Safari (Stage 8). Safari's Cache Storage limits are the known uncertainty.
+- Estimate details: original scope as Step 3 Stage 5; retrospective is higher because of the request counting in the test and the baseline fix.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
