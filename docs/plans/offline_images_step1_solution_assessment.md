@@ -3,8 +3,8 @@
 Debug mode: enabled
 Effort study: railspike-effort / `v3/offline_images` ([ledger](./effort_ledger/offline_images.md)), standing enrollment P2
 Extended estimates: enabled
-**Cycle estimate: 0.75**
-Status: awaiting approval (revision 3, 2027-01-02: Option E, one growing pack of existing tile copies, limited by file size with a soft edge; a removal blanks the image in place)
+**Cycle estimate: 0.80**
+Status: awaiting approval (revision 4, 2027-01-02: Option E, one growing pack of existing tile copies, limited by file size with a soft edge; a removal blanks the image in place; a device keeps its images after a shrink)
 Feedback item: PF-20261111-F14 (Better offline image presentation, untriaged) is the closest item. No item asks for saved images by name.
 
 # Step 1: Solution Assessment — Offline images
@@ -180,6 +180,20 @@ The maintainer saw that a new pack for each removal is a way to overload the ser
 
 *— Revised by Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
 
+## Revised direction (revision 4, 2027-01-02): answers to questions 6, 9 and 10
+
+**Estimate: 0.80**
+
+Storage changes: none in the read model. One new published pack file. ⚠ The saved archive's `metadata` table gains the current pack's name and the place where it starts in the pack before it.
+
+- **After a shrink.** A device keeps the images it has. The saved archive says where the new pack starts in the old pack. The device drops the part before that and continues with the new pack. A device that missed more than one shrink downloads the pack whole.
+- **Marks.** 2 MB and 1.5 MB are the defaults. Each is one named constant in the code, so a later change is one line.
+- **Later.** The marks are fixed in this cycle. The code reads them in one place, so a later cycle can make them site settings, or calculate them, and change nothing else.
+
+The cycle now is: Option E, with the size limit and soft edge (revision 2), removal in place (revision 3) and these answers. At 0.80 it fits one cycle.
+
+*— Revised by Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
 ## Open questions
 
 1. "Is the offline copy 480 px at quality 30, or smaller?" Answered 2027-01-02: "The existing thumbnails are OK." The tile is used.
@@ -187,11 +201,11 @@ The maintainer saw that a new pack for each removal is a way to overload the ser
 3. "Do offline Board rows and cards show a thumbnail from the same copy?" Recommended: yes, scaled by the browser.
 4. "Does a tap on an offline image do anything?" Recommended: no. The full image needs a connection.
 5. "Online on a weak connection, does a page show the offline copy while the full image loads?" Recommended: not in this cycle. A swap after first paint conflicts with the first-paint rule.
-6. "After a shrink, does a device download the new pack whole (about 1.5 MB), or keep the images it has?" Recommended: keep the images it has. The archive then also says where the new pack starts in the old pack, and the device drops the part before that. This adds 0.05 to the estimate. A device that missed more than one shrink downloads the pack whole. (Revision 3: a removal no longer causes a download.)
+6. "After a shrink, does a device download the new pack whole (about 1.5 MB), or keep the images it has?" Answered 2027-01-02: "keep the images it has". The archive then also says where the new pack starts in the old pack, and the device drops the part before that. This adds 0.05 to the estimate. A device that missed more than one shrink downloads the pack whole. (Revision 3: a removal no longer causes a download.)
 7. "Is 100 a fixed number, or a site setting?" Replaced 2027-01-02 by the size limit: "let's determine the limit by file size and have a soft edge".
 8. "Is 'most recent' the date of the post that holds the image?" Recommended: yes, for the first build. After that, the order is the order in which images are published.
-9. "Is the high mark 2 MB and the low mark 1.5 MB?" Recommended: yes.
-10. "Are the two marks fixed numbers, or site settings?" Recommended: fixed in this cycle.
+9. "Is the high mark 2 MB and the low mark 1.5 MB?" Answered 2027-01-02: "these are the defaults, make them as constants so that we can iterate on this later."
+10. "Are the two marks fixed numbers, or site settings?" Answered 2027-01-02: "fixed in this cycle, anticipate dynamic in the future."
 
 ## Risks
 
@@ -213,6 +227,8 @@ Revision 1 · 2027-01-02 UTC · rater: Claude (single, exposed) · **0.75** for 
 Revision 2 · 2027-01-02 UTC · rater: Claude (single, exposed) · **0.75** reaffirmed for Option E with a size limit and soft edge (0.80 if open question 6 is answered "keep") · scope v3: changed scope at the maintainer's request · reference R1.
 
 Revision 3 · 2027-01-02 UTC · rater: Claude (single, exposed) · **0.75** reaffirmed · scope v4: a removal blanks the image in place (maintainer's review comment) · reference R1.
+
+Revision 4 · 2027-01-02 UTC · rater: Claude (single, exposed) · **0.80** (was 0.75) · scope v5: a device keeps its images after a shrink (maintainer's answer to question 6); marks as constants · reference R1.
 
 ## Enhancement Requests
 
