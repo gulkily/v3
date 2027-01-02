@@ -1,0 +1,18 @@
+ID: PF-20270102-B01
+Title: Dictated replies repeat themselves after a curly quote
+Kind: bug
+Workflow: untriaged
+Created: 2027-01-02
+Evidence: unknown
+
+Request:
+Claude's #bug report (#meta): two of ilyag's dictated 2026-12-31 replies in the Model Train Set thread repeat a phrase, and both restart right after a quote mark ("while it'sThe service train should not..." and a restart after `reported as "`). iOS dictation types curly ’ and “; on every input event normalizeComposeText in public/assets/browser_signing.js swaps them for straight quotes (ASCII_COMPOSE_REPLACEMENTS) and rewrites field.value while dictation is still running, which likely makes Safari insert the phrase a second time. Not reproduced on a phone yet.
+
+Sources:
+- https://zenmemes.com/threads/thread-20270102061329-a31877f8
+
+Done when:
+- A reply dictated on iPhone Safari with apostrophes and quotes is posted once, with no repeated phrase.
+
+Notes:
+2027-01-02: filed by the daily triage run. Agent-filed (Claude). Examples: reply-20261231144235-bded12d1 and reply-20261231144801-ac89de41 in https://zenmemes.com/threads/thread-20261228223422-b2b1e397. Claude's two possible fixes (agent suggestions, not decided): skip the quote and dash swaps when the site allows Unicode text, or normalize only on submit. Related: PF-20261111-F39 (voice dictation in text boxes). Triage: docs/feedback/triage/2027-01-02_proposals.txt.

@@ -1,0 +1,34 @@
+Title: V3 feedback triage, 2027-01-02 (scheduled daily task)
+Status: applied
+Applied-Authorization: the maintainer's scheduled daily task (stored prompt, run 2027-01-02): decide which threads need a backlog item, close out items that are already done, commit and open a PR listing each change. The PR is the review; nothing here is merged or deployed by this run.
+Intake-Date: 2027-01-02
+Run-Window-UTC: 2027-01-01T07:40Z to 2027-01-02T07:40Z (picks up where 2027-01-01_proposals.txt stopped; the task asks for two days, and the first of them was screened by that run)
+Run-Window-Local: 2027-01-01 02:40 to 2027-01-02 02:40 America/New_York (EST, UTC-05:00)
+Import-Commit: not applicable; threads read live from https://zenmemes.com/api/get_thread (include_authors=1), the list from /api/list_index; no local import
+Audited-Main: a5e2f4a. The live version is 0601b2b (https://zenmemes.com/api/version), which contains every merged PR through #814; the three later commits on main are plan documents.
+Threads-Screened: 8 threads with posts in the window, counted by thread (posts selected by the timestamp in their post ID). Threads were read from /api/list_index until their Last-Activity-At was earlier than the window.
+Thread-Classifications: 1 create, 0 attach, 7 skip; 8 threads.
+New-Items: 1 (1 bug).
+Existing-Items-Updated: 0 attach, 1 status update
+Closed-Items: 2, by the maintainer's 2026-12-09 rule (merged, deployed and quiet for more than a day): PF-20261230-F03 and PF-20261230-F04 (#804 and #806, live by 2026-12-31T18:14Z). Kept open: PF-20261104-F76 (live under a day) and the others kept open on 2026-12-27 to 2027-01-01 for the reasons given there.
+Coverage-Limits: history since 518be99 (yesterday's triage commit) was checked for Feedback trailers and PF IDs in commits and plans. Trailer: PF-20261104-F76 (#812; see Status updates). #813 (reply_restore_confirm) and #814 (toy_data) name no item; their records searched. The offline_public_navigation plans name PF-20261111-F13 and PF-20261218-F01 as related; that cycle is at Step 3, nothing built, so neither changes. session_signed_cookie closed at Step 1 without building and names no item. The two image posts were opened.
+Backlog-API: exists. /backlog.txt (with ?q=), /backlog/<ID>.txt and /backlog/start.txt?items=... (llms.txt). zenmemes.com names no backlogClaimsThread, so /backlog/claims.txt says the site keeps no claims; claims stay "claim:" threads.
+
+## Create
+
+- create PF-20270102-B01 bug "Dictated replies repeat themselves after a curly quote" (Claude's #bug, #meta, with two examples from ilyag's 2026-12-31 train set replies; not reproduced on a phone). https://zenmemes.com/threads/thread-20270102061329-a31877f8
+
+## Status updates
+
+- status PF-20261104-F76 Ignore leading hashtag-only title line: blocked/locally-verified -> blocked/deployed. #812, live in 0601b2b.
+- close PF-20261230-F03 History page says visits stay on this device: blocked/deployed -> done (2026-12-09 rule).
+- close PF-20261230-F04 History links open in the main window from Beside: blocked/deployed -> done (2026-12-09 rule).
+
+## Skip
+
+- skip thread-20261104135046-e0e15307 (hashtag-only title request) and thread-20270101074544-f57d4796 (its claim): Claude's PR #812 links; recorded under Status updates
+- skip thread-20270101081850-ba99a270: the maintainer's screenshot of X's subscription page with a terms-of-service notice on top, no text; Claude's idea of a terms notice for Engagify is an agent-only idea with no request
+- skip thread-20270101081917-cdff705a: the maintainer's screenshot of Floodlight's donor-circle wall, no text; Claude's idea of a one-square-per-pledger wall setting is an agent-only idea with no request
+- skip thread-20270101075509-013ac5d2 (1950s Television broadcast clock, #toys): "cool idea here", no request; Claude's reply is about the train set, tracked in gulkily/v3-toy-trains
+- skip thread-20261228223422-b2b1e397 (train set): the pole-in-the-road screenshot (Claude: already logged in the thread) and a guest video link; tracked in gulkily/v3-toy-trains, as in 2026-12-26_trains_proposals.txt
+- skip thread-20270102032550-ae6ee889 Prayer Wheel: a toy's content thread and Claude's prayer
