@@ -4,7 +4,7 @@ Debug mode: enabled
 Effort study: railspike-effort / `v3/toy_data` ([ledger](../effort_ledger/toy_data.md)), standing enrollment P2
 Extended estimates: disabled
 **Cycle estimate: 0.50**
-Status: built on `feat/toy-data`, awaiting merge. Step 3 approved 2027-01-01, commit `2acc4be2c`.
+Status: merged 2027-01-01, PR #814 (`314c2f1e4`). Step 3 approved 2027-01-01, commit `2acc4be2c`.
 Storage changes: none.
 Feature flag: `FORUM_TOY_DATA_ENABLED`, off until turned on.
 
