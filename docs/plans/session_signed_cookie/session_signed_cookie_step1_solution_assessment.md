@@ -1,6 +1,6 @@
 > **Feature plan:** [Step 1](./session_signed_cookie_step1_solution_assessment.md) · [Step 2](./session_signed_cookie_step2_feature_description.md) · [Step 3](./session_signed_cookie_step3_development_plan.md) · [Step 4](./session_signed_cookie_step4_implementation_summary.md)
 
-Status: Step 1 revised 2027-01-02; awaiting approval
+Status: closed: not built (Option D, maintainer decision 2027-01-02); reopen if an instance loses its session store or runs several servers behind one host name.
 
 Debug mode: enabled ([debug log](./session_signed_cookie_debug_log.md))
 Effort study: `railspike-effort` / `v3/session_signed_cookie` — standing enrollment, protocol P2 ([ledger](../effort_ledger/session_signed_cookie.md))
@@ -83,6 +83,12 @@ Close the cycle with the reason recorded. Reopen when an instance actually loses
 
 Option A, and `securityReviewAllowed()` plus the Backlog and Support operator checks accept only a row-backed session. An operator's browser holds a saved key, so it signs in again without asking. A leaked secret then cannot deploy, import or change access.
 
+## Decision, 2027-01-02
+
+Maintainer: "ok, let's close this one out." **Option D.** Nothing was built. Reason: key bootstrap already covers a browser that loses its key while the session store exists; the signed cookie would add cover only when the browser loses its key and the server loses the store before the member's next visit. The recommendation below is kept as written.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
 ## Recommendation
 
 **Option A plus operator rows (0.75)**, if the flag is wanted now. This answers the open question from 2026-11-03: yes, operator tools still require a row. Releasable slice: an operator turns the flag on; new member sign-ins over http and https use signed cookies; existing sign-ins keep working; sign-out ends a signed cookie at once; notifications and key bootstrap work as before; operator tools still ask for a row; turning the flag off signs nobody out. No new dependencies (`hash_hmac`, `random_bytes`).
@@ -123,3 +129,4 @@ Scope v1 / baseline `e6493e2ff4869f8bf98e5f43b3f6388814742c26` (pre-parent; Step
 
 - 2026-11-03: Step 1 written (Options A 0.55, B 0.70, C 0.75; recommended A). Brought to main from branch `plans/session-replacement` on 2026-12-13. Parked 2026-12-14 as "depends on session_replacement".
 - 2027-01-02: unparked; the parent shipped as `app_sessions`. Assumptions checked against the code, estimates re-rated, Option D and the operator-row combination added, base revision recorded. The 2026-11-03 text is in Git history (`git log -- docs/plans/session_signed_cookie/session_signed_cookie_step1_solution_assessment.md`).
+- 2027-01-02: closed by the maintainer (Option D, not built). Study: cycle ended without implementation; projection 0.75 stays as the last Step 1 value; no accepted outcome.
