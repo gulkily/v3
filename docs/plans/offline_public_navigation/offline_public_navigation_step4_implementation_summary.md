@@ -1,12 +1,13 @@
 > **Feature plan:** [Step 1](./offline_public_navigation_step1_solution_assessment.md) · [Step 2](./offline_public_navigation_step2_feature_description.md) · [Step 3](./offline_public_navigation_step3_development_plan.md) · [Step 4](./offline_public_navigation_step4_implementation_summary.md)
 
-Status: Step 4 in progress on branch `feat/offline-recent`. Steps 1–3 approved (2026-11-29, 2027-01-01, 2027-01-01).
+Status: Step 4 built 2027-01-02 on branch `feat/offline-recent`; PR open. Pending: the archive size on zenmemes.com (Stage 3) and the iPhone replay (Stage 7). Steps 1–3 approved (2026-11-29, 2027-01-01, 2027-01-01).
 
 Debug mode: enabled\
 Effort study: railspike-effort / v3/offline_public_navigation · [ledger](../effort_ledger/offline_public_navigation.md)\
 Extended estimates: enabled\
 Feedback: [PF-20261111-F13](../../feedback/items/PF-20261111-F13.txt)\
-**Cycle estimate: 1.05** (Step 4 entry: Step 3 projection reaffirmed, 2027-01-02 UTC, same exposed rater)
+**Cycle estimate: 1.05** (Step 4 entry: Step 3 projection reaffirmed, 2027-01-02 UTC, same exposed rater)\
+**Retrospective cycle scope: 0.95** (maintainer comfortable-fit judgment pending)
 
 Storage changes: none in the read model. ⚠ The saved archive gains a `recent_rows` table, goes to version 6 and holds every public thread (see Stages 2 and 3).
 
@@ -109,5 +110,46 @@ Planning history: Step 1 approved 2026-11-29 (on main since the 2026-12-14 triag
 - Verification:
   - `tests/browser/offline_recent.mjs`: "offline, a reply row opens the saved thread at that post" passed. The address is the row's link, the post is on the page and its top is in view. "online again, Recent is the live page" passed.
 - Notes: the plan expected a scroll change; inspection found it in place.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 6 - Records
+
+**Original estimate: 0.05**
+
+**Retrospective stage work: 0.05**
+
+- Changes:
+  - Concepts: `recent_conversation.md` (row definition, offline behavior), `render_definitions.md` (`recent_entry`), `not_on_device_page.md` (Recent without a list), `feature_flags.md` (the flag waits for the archive).
+  - `device_first_checklist.md`: item 2c keeps Music rows and drawing Recent online; what item 4 can reuse.
+  - `docs/plans/README.md`, the effort ledger, the debug log.
+  - `PF-20261111-F13`: `Workflow: blocked`, a dated note; `docs/feedback/README.md` regenerated with `./v3 feedback index`.
+- Verification: `./v3 feedback check`: 0 problems. `./v3 plans open` lists the cycle. `./v3 render-definitions --check`: clean.
+- Notes: AGENTS.md still lists the render definitions without `recent_entry` (see Stage 1).
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 7 - iPhone replay
+
+**Original estimate: 0.05**
+
+- Status: pending. It needs the PR merged and deployed, the flag on, and the archive published at version 6.
+- Replay for Ilya: open the installed app online once and wait for Offline Reading to show the archive as saved. Turn on airplane mode. Tap Recent, then Next, then a reply row.
+- Expected: Recent's rows; page 2; the saved thread at that reply. If Recent shows "Not on this device", Offline Reading names the archive version; refresh it online and try again.
+- Note: with navbar copies on, the app may already hold a kept copy of Recent's first page. Page 2 is the clean test of the archive.
+
+## Final verification
+
+- Passed: the smoke set plus the tests for what changed (605 tests at Stage 4; rerun after the last merge of main, see the PR). `tests/browser/offline_recent.mjs` in real Chrome: 7 checks.
+- Not run: the full suite (`./v3 fulltest`); the maintainer runs it.
+- Pending: the archive size on zenmemes.com; the iPhone replay; production deployment.
+- Not verified: qdb.us, whose listing rule (`QdbModeration`) is part of the query the builder reuses but has no fixture here.
+- Completion Contract: normal entry, outcome and recovery are met in the browser replay. Deployment and the release condition are pending.
+- Differences from the approved plan, each recorded in its stage: no `server()` pieces (Stage 1); an update file carries its own threads' rows, not the whole list (Stage 2); AGENTS.md not edited (Stage 1); no scroll change was needed (Stage 5).
+- Final diff review: done on `git diff main...feat/offline-recent`. No read-model table, column or index changed.
+
+## Study closeout
+
+2027-01-02 UTC · Claude · v3/offline_public_navigation · Step 4 closeout · R1/P2 · scope v4/A. Retrospective cycle scope 0.95 against a projection of 1.05: the row conversion and Stage 5 were smaller than planned; the update merge and the browser replay were larger. Six of seven stages complete; Stage 7 pending. Single exposed rater. Maintainer comfortable-fit judgment: pending. Study acceptance: pending.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
