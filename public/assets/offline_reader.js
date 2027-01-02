@@ -47,6 +47,15 @@
       + '<span class="meta">' + escapeHtml(alt) + '</span></span>';
   }
 
+  // What the `row_thumbnail` render definition reads, for a saved image; null when it is not on this device.
+  function savedThumbnail(sha) {
+    return sha && savedImages[sha] ? { src: "/offline/image/" + sha, srcset: null, width: 72, height: 72 } : null;
+  }
+  function imageOfBody(body) {
+    var match = /^Image-v1: ([a-f0-9]{64}) /m.exec(String(body || ""));
+    return match ? match[1] : "";
+  }
+
   function nl2br(value) {
     // Mirrors MediaEmbedRenderer: photo details directly after the image line read as "Label: value";
     // two or more fold behind a closed "Photo details" row, inserted after escaping through a marker.
@@ -192,8 +201,10 @@
         + "t.root_post_created_at, t.thread_labels_json, t.board_tags_json, t.score_total, p.body "
         + "FROM threads t LEFT JOIN posts p ON p.post_id = t.root_post_id"
       )[0];
+      var images = snapshotPresentation.threadImages(database);
       return (result && result.values ? result.values : []).map(function (row) {
         return {
+          thumbnail: savedThumbnail(images[String(row[0] || "")]),
           id: String(row[0] || ""),
           subject: String(row[1] || ""),
           preview: String(row[2] || ""),
@@ -208,6 +219,26 @@
           body: String(row[10] || "")
         };
       });
+    },
+    // The first image of each thread, as ListThumbnails::forThreads: the root post's when it has one,
+    // otherwise the earliest reply's. Only threads with a saved image are asked for (offline_images).
+    threadImages: function (database) {
+      var images = {};
+      if (!Object.keys(savedImages).length) return images;
+      var result = database.exec("SELECT thread_id, body FROM posts WHERE instr(body, 'Image-v1: ') > 0 ORDER BY thread_id, sequence_number")[0];
+      (result && result.values ? result.values : []).forEach(function (row) {
+        var thread = String(row[0] || "");
+        if (!images[thread]) images[thread] = imageOfBody(row[1]);
+      });
+      return images;
+    },
+    // The image of each of these posts, as ListThumbnails::forPosts (Recent rows).
+    postImages: function (database, postIds) {
+      var images = {};
+      if (!Object.keys(savedImages).length || !postIds.length) return images;
+      var result = database.exec("SELECT post_id, body FROM posts WHERE instr(body, 'Image-v1: ') > 0 AND post_id IN (" + postIds.map(function () { return "?"; }).join(",") + ")", postIds)[0];
+      (result && result.values ? result.values : []).forEach(function (row) { images[String(row[0] || "")] = imageOfBody(row[1]); });
+      return images;
     },
     // The body line after the one the read model keeps as body_preview (its first non-empty line).
     // Image references are data, not text, and are skipped as the online thread row does.
@@ -424,6 +455,12 @@
         previousThread = item.thread_id;
         return item;
       });
+      // A row whose post has a saved image gets the thumbnail the online row has (offline_images).
+      var images = snapshotPresentation.postImages(database, items.map(function (item) { return String(item.post_id || ""); }));
+      items.forEach(function (item) {
+        var thumbnail = savedThumbnail(images[String(item.post_id || "")]);
+        if (thumbnail) item.thumbnail = thumbnail;
+      });
       return {
         items: items,
         number: number,
@@ -593,6 +630,12 @@
         var card = document.createElement("article");
         card.className = "card thread-card";
         card.dataset.heat = String(snapshotPresentation.heatLevel(thread.lastActivityAt, thread.replyCount));
+        // A thread with a saved image shows the thumbnail the online row shows, drawn by the same definition.
+        var render = window.forumRender;
+        if (thread.thumbnail && render && render.definitions && render.definitions.row_thumbnail) {
+          card.classList.add("thread-card--thumb");
+          card.insertAdjacentHTML("beforeend", render.definitions.row_thumbnail({ thumbnail: thread.thumbnail, href: snapshotPresentation.normalThreadUrl(thread.id) }, render.helpers({ now: Math.floor(Date.now() / 1000) })));
+        }
         var heading = document.createElement("h2");
         var link = document.createElement("a");
         link.href = snapshotPresentation.normalThreadUrl(thread.id);

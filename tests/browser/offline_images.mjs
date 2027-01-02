@@ -288,6 +288,48 @@ try {
     const body = await reader.page.locator('[data-offline-reader] .post-card').first().innerText();
     assert.ok(body.includes('Image unavailable offline — Picture 3'), body);
   });
+  const thumbOf = (locator) => locator.evaluate((node) => {
+    const link = node.querySelector('.thread-row__thumb'); const image = link && link.querySelector('img');
+    return link ? { href: link.getAttribute('href'), src: image.getAttribute('src'), loaded: image.complete && image.naturalWidth > 0,
+      square: Math.round(link.getBoundingClientRect().width) === Math.round(link.getBoundingClientRect().height), side: Math.round(link.getBoundingClientRect().width),
+      hidden: link.getAttribute('aria-hidden') === 'true' && link.getAttribute('tabindex') === '-1' } : null;
+  });
+
+  await check('offline, a Board card whose thread has a saved image shows its thumbnail', async () => {
+    await reader.page.goto(reading.base + '/'); await reader.page.waitForLoadState('load');
+    await until(() => reader.page.locator('[data-offline-reader] .thread-card').count().then((n) => n > 0), 'board drawn', 15000);
+    const card = (number) => reader.page.locator('[data-offline-reader] .thread-card', { has: reader.page.locator(`a[href="/threads/picture-${number}"]`) }).first();
+    await until(async () => { const thumb = await thumbOf(card(1)); return !!(thumb && thumb.loaded); }, 'thumbnail drawn from the device', 10000);
+    assert.deepEqual(await thumbOf(card(1)), { href: '/threads/picture-1', src: '/offline/image/' + reading.pictures[0], loaded: true, square: true, side: 72, hidden: true });
+    assert.equal(await thumbOf(card(3)), null, 'an image that is not on the device gives no thumbnail');
+    const plain = reader.page.locator('[data-offline-reader] .thread-card', { has: reader.page.locator('a[href="/threads/root-001"]') }).first();
+    assert.equal(await thumbOf(plain), null, 'a thread with no image has no thumbnail');
+    assert.equal(await card(1).evaluate((node) => node.getBoundingClientRect().height >= node.querySelector('.thread-row__thumb').getBoundingClientRect().height), true, 'the card holds its thumbnail');
+    if (process.env.SCREENSHOTS) {
+      const themeKey = await reader.page.evaluate(() => window.forumBrowserRuntime.themeStorageKey);
+      for (const theme of ['gloss', 'glossdark', 'word97']) {
+        await reader.page.evaluate(([key, name]) => localStorage.setItem(key, name), [themeKey, theme]);
+        await reader.page.goto(reading.base + '/'); await reader.page.waitForLoadState('load');
+        await until(async () => { const thumb = await thumbOf(card(1)); return !!(thumb && thumb.loaded); }, 'thumbnail drawn', 10000);
+        await card(2).scrollIntoViewIfNeeded();
+        await reader.page.screenshot({ path: join(process.env.SCREENSHOTS, `offline-board-${theme}.png`) });
+      }
+      await reader.page.evaluate(([key]) => localStorage.setItem(key, 'gloss'), [themeKey]);
+    }
+  });
+
+  await check('offline, a Recent row whose post has a saved image shows its thumbnail', async () => {
+    await reader.page.goto(reading.base + '/recent/'); await reader.page.waitForLoadState('load');
+    await until(() => reader.page.locator('.thread-rows > article.recent-entry').count().then((n) => n > 0), 'rows drawn', 15000);
+    const row = (number) => reader.page.locator(`.thread-rows > article.recent-entry[data-post-id="picture-${number}"]`);
+    await until(async () => { const thumb = await thumbOf(row(1)); return !!(thumb && thumb.loaded); }, 'thumbnail drawn from the device', 10000);
+    const thumb = await thumbOf(row(1));
+    assert.deepEqual([thumb.src, thumb.square, thumb.hidden], ['/offline/image/' + reading.pictures[0], true, true]);
+    assert.equal(await row(1).evaluate((node) => node.classList.contains('thread-row--thumb')), true);
+    assert.equal(await thumbOf(row(3)), null);
+    assert.equal(await row(3).evaluate((node) => node.classList.contains('thread-row--thumb')), false);
+    if (process.env.SCREENSHOTS) await reader.page.screenshot({ path: join(process.env.SCREENSHOTS, 'offline-recent-gloss.png') });
+  });
   await reader.context.close();
 
   // The flag off: no pack request and nothing saved.

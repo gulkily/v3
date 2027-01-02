@@ -140,3 +140,23 @@ Step 4 entry · 2027-01-02 UTC · Claude (single, exposed) · **0.80** reaffirme
 - Estimate details: original scope as Step 3 Stage 6; no revision.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 7 - Offline Board cards and Recent rows show a thumbnail
+
+**Original estimate: 0.10**
+**Retrospective: 0.09**
+
+- Changes:
+  - `public/assets/offline_reader.js`: `threadImages()` finds each thread's first image (the root post's, else the earliest reply's, as `ListThumbnails::forThreads`); `postImages()` finds a post's image (as `ListThumbnails::forPosts`). A Board card whose thread's first image is on the device gets the thumbnail, drawn by the compiled `row_thumbnail` render definition. A Recent row whose post has a saved image gets `item.thumbnail`, which the `recent_entry` definition already draws.
+  - `public/assets/site.css`: three rules for `.thread-card--thumb` (the 4.5rem square beside the card's text).
+- Verification:
+  - `node tests/browser/offline_images.mjs`: 14 ok. Passed. New: offline, the Board card for a thread with a saved image shows a 72 px square thumbnail from the device, linked to the thread, out of the tab order; a thread whose image is not on the device, and a thread with no image, show none; the Recent row does the same.
+  - Screenshots at 375 px in Gloss, Gloss Dark and Word 97 (Board), and Gloss (Recent): the thumbnail sits left of the title, and the text does not run under it. Looked at; passed.
+  - `./v3 test --smoke` plus the 20 test classes that read `offline_reader.js` or `site.css`: 655 run, 655 passed. Passed. The full suite was not run.
+- Notes:
+  - Different from the plan: the offline Board draws cards with its own code in every view (it has no list view), so the thumbnail went on the card. The online `thread_card` definition has no thumbnail, so this is new for cards; the online rows and Recent are mirrored. No render definition was edited.
+  - A card whose thread's first image is not on the device shows no thumbnail, even if a later image in the thread is saved. This matches the online rule (first image only).
+  - Not checked: the other themes (Chicago, Midnight, Ochre, Bubblegum, Spearmint, Engagify, Underground). The rules use only layout properties, and `.thread-row__thumb` keeps each theme's own border.
+- Estimate details: original scope as Step 3 Stage 7; no revision.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*

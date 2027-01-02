@@ -1654,6 +1654,24 @@ section.music-page > a.music-listen .meta {
   background: var(--panel);
 }
 
+/* An offline board card with a saved image (offline_images): the same square, beside the card's text. */
+.thread-card--thumb > .thread-row__thumb {
+  float: left;
+  width: 4.5rem;
+  margin: 0 0.75rem 0.25rem 0;
+}
+
+.thread-card--thumb::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+/* A line beside the thumbnail stays beside it: it does not continue under the image. */
+.thread-card--thumb > :not(.thread-row__thumb) {
+  display: flow-root;
+}
+
 /* Fill the square and crop the edges: a list thumbnail is for recognising the image. */
 .thread-row__thumb img {
   position: absolute;
