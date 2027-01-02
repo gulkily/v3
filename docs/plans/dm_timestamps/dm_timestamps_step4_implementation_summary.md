@@ -90,3 +90,19 @@ Branch: `feat/dm-timestamps`, from `origin/main` at `cde0109`. Planning commits 
   - Recovery: a failed save is ignored; the choice holds for the open page.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 5 - Preferences row
+
+**Original estimate: 0.03**
+**Retrospective stage work: 0.03**
+
+- Changes:
+  - `preferences.php`: the row "Message times" with On tap, On and Off, after Open links beside, shown only with the flag on. The pre-paint script fills it from the saved value.
+  - `preferences.js`: a change saves the value (On tap removes the key) and sets the root attribute; "Reset all preferences" removes the key; a `storage` listener redraws the row when the clock button changes the value in another tab.
+- Verification:
+  - `./v3 test --smoke PreferencesPageTest`: 545 run, 545 passed. The row and its three options are asserted with the flag on, and absent with it off.
+  - `tests/browser/private_message_redesign.mjs` (Gloss, both widths): passed. New assertions: the row shows On tap by default with three options; Off and On chosen there reach the open conversation; the clock changes the row back to On tap.
+- Notes:
+  - Deviation from Step 3: `ToolsPageController` was not changed. `TemplateRenderer` already gives every page `privateMessageTimesEnabled` (Stage 1).
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*

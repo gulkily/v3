@@ -22,7 +22,7 @@ expect(str_contains($on, '/assets/preferences.') && str_contains($on, '/assets/a
 foreach (ForumRewrite\View\ThemeRegistry::permitted(ForumRewrite\SiteProfileRegistry::active()['permittedThemes'], new \ForumRewrite\Support\FeatureFlags\FeatureFlagEvaluator()) as $theme) {
     expect(str_contains($on, '<option value="' . $theme['name'] . '">'), 'theme option ' . $theme['name']);
 }
-foreach (['id="preference-thread-view"', 'id="preference-window-controls"', 'id="preference-open-beside"', 'id="preference-week-start"', 'data-preference-default="sunday"', 'data-preference-reset="reading-margins"', 'data-preference-reset="table-size"', 'data-preference-reset="gallery-size"',
+foreach (['id="preference-thread-view"', 'id="preference-window-controls"', 'id="preference-open-beside"', 'id="preference-message-times"', '<option value="tap">On tap</option>', 'id="preference-week-start"', 'data-preference-default="sunday"', 'data-preference-reset="reading-margins"', 'data-preference-reset="table-size"', 'data-preference-reset="gallery-size"',
     'data-preference-reset="page-themes"', 'data-preference-reset="welcome-note"',
     'href="/tools/usage-log/"', 'data-preference-reset="all"', 'window.forumPreferences'] as $hook) {
     expect(str_contains($on, $hook), 'missing ' . $hook);
@@ -52,7 +52,7 @@ putenv('FORUM_EVENT_SUPPORT_ENABLED=0');
 putenv('FORUM_PRIVATE_MESSAGE_TIMES_ENABLED=0');
 $off = page($application(), 'GET', '/tools/preferences');
 expect(str_contains($off, '<h1>Preferences</h1>'), 'no-slash route');
-foreach (['id="preference-thread-view"', 'id="preference-window-controls"', 'id="preference-open-beside"', 'id="preference-week-start"', 'data-preference-reset="reading-margins"', 'href="/tools/usage-log/"'] as $hook) {
+foreach (['id="preference-thread-view"', 'id="preference-window-controls"', 'id="preference-open-beside"', 'id="preference-message-times"', 'id="preference-week-start"', 'data-preference-reset="reading-margins"', 'href="/tools/usage-log/"'] as $hook) {
     expect(!str_contains($off, $hook), 'flag off but shown: ' . $hook);
 }
 expect(!str_contains($off, 'data-message-times'), 'message times flag off but its script is in the page');

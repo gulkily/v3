@@ -57,6 +57,16 @@ $tableZoomKeys = array_values(\ForumRewrite\View\ZoomTable::KINDS);
         </select>
       </div>
 <?php endif; ?>
+<?php if ($privateMessageTimesEnabled ?? false): ?>
+      <div class="account-row" data-tone="neutral">
+        <label class="account-row__title" for="preference-message-times">Message times</label>
+        <select id="preference-message-times" class="preferences-page__select" data-preference="message-times">
+          <option value="tap">On tap</option>
+          <option value="on">On</option>
+          <option value="off">Off</option>
+        </select>
+      </div>
+<?php endif; ?>
 <?php if ($calendarEnabled ?? false): ?>
       <div class="account-row" data-tone="neutral">
         <label class="account-row__title" for="preference-week-start">Week starts on</label>
@@ -132,6 +142,7 @@ $tableZoomKeys = array_values(\ForumRewrite\View\ZoomTable::KINDS);
       openBesidePane: runtime.openBesidePaneStorageKey || '',
       openBesideStack: runtime.openBesideStackStorageKey || '',
       weekStart: runtime.weekStartStorageKey || '',
+      messageTimes: runtime.messageTimesStorageKey || '',
       tableSizes: <?= json_encode($tableZoomKeys, JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?>,
       gallerySize: 'gallery-zoom',
       welcome: 'forum_visitor_intro_hidden',
@@ -174,6 +185,11 @@ $tableZoomKeys = array_values(\ForumRewrite\View\ZoomTable::KINDS);
       if (windowControls) windowControls.value = get(keys.windowControls) === 'off' ? 'off' : 'on';
       var openBeside = page.querySelector('[data-preference="open-beside"]');
       if (openBeside) openBeside.value = get(keys.openBeside) === 'on' ? 'on' : 'off';
+      var messageTimes = page.querySelector('[data-preference="message-times"]');
+      if (messageTimes) {
+        var savedTimes = get(keys.messageTimes);
+        messageTimes.value = savedTimes === 'on' || savedTimes === 'off' ? savedTimes : 'tap';
+      }
       var weekStart = page.querySelector('[data-preference="week-start"]');
       if (weekStart) {
         var savedDay = get(keys.weekStart);

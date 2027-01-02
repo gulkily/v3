@@ -281,6 +281,24 @@ try {
     if (shots) await page.locator('.conversation-head').screenshot({ path: join(shots, `times-head-on-${theme}-${width}.png`) });
     await clock.click();
 
+    // Preferences: the same value, with all three choices. A change there reaches the open conversation, and back.
+    const preferences = await context.newPage();
+    await preferences.goto(base + '/tools/preferences/');
+    const row = preferences.locator('#preference-message-times');
+    assert.equal(await row.inputValue(), 'tap', `${label}: Preferences shows On tap by default`);
+    assert.deepEqual(await row.locator('option').allInnerTexts(), ['On tap', 'On', 'Off']);
+    await row.selectOption('off');
+    assert.equal(await preferences.evaluate(key => localStorage.getItem(key), timesKey), 'off');
+    await page.waitForFunction(() => document.documentElement.dataset.messageTimes === 'off');
+    assert.equal(await clock.isVisible(), false, `${label}: Off in Preferences hides the clock in the open conversation`);
+    await row.selectOption('on');
+    await page.waitForFunction(() => document.documentElement.dataset.messageTimes === 'on');
+    assert.equal((await drawnTimes()).length, 4);
+    await clock.click();
+    await preferences.waitForFunction(() => document.querySelector('#preference-message-times').value === 'tap');
+    assert.equal(await preferences.evaluate(key => localStorage.getItem(key), timesKey), null);
+    await preferences.close();
+
     // Sending, then refused: the bubble is faded while sending and keeps its text with Not sent · Retry.
     let releaseSend;
     const held = new Promise(resolve => { releaseSend = resolve; });
