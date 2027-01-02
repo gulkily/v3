@@ -1,0 +1,28 @@
+# Railspike debug log — offline_images
+
+## 2027-01-02 UTC — Step 1
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+### Necessary/useful instructions
+
+- `AGENTS.md`, Implementation standards ("inspect existing implementations"): found that `ThumbnailStore.php` already makes WebP copies named by hash, so Option A is one new size, not a new pipeline. Retain.
+- `AGENTS.md`, Read-model schema changes (`Storage changes:` line per option): separated the read model (no change in any option) from the saved archive (changed in Option D only). Retain.
+- `AGENTS.md`, feedback search: found PF-20261111-F14 and PF-20261202-F03. Retain.
+- `step1_solution_assessment.md`, Understood Intent: needed; the query is nine words.
+
+### Redundant/unnecessary instructions
+
+- `RAILSPIKE.md`, Experimental Effort Estimation: long for one snapshot line and one ledger file. Same finding as earlier logs. Consolidate.
+
+### Inapplicable instructions
+
+- `step1_solution_assessment.md`, Next (the /new or /clear reminder): no discussion came before this Step 1.
+
+### Missing instructions
+
+- Step 1 has no place for measurements. This assessment turns on byte sizes, so it adds a "What exists now" table measured on production. A short "Evidence" slot in the Step 1 structure would cover it.
+
+### Uncertain assessments
+
+- The image count (69) comes from the archive before PR #817, which holds 201 threads. After #817 the archive holds every public thread, so the count will be higher. The 1024 image limit bounds it.
