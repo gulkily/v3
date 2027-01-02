@@ -106,6 +106,32 @@ final class OfflineImagePacks
     }
 
     /**
+     * What one pack request is answered with: the bytes from a place to the
+     * pack's end (maybe none), and what a device needs to continue: whether the
+     * pack is closed, the newest pack's number, and the pack's size (a place
+     * past the size means the packs were made again, so the device starts over).
+     * $name is a pack number, or "newest". Null when there is no such pack.
+     *
+     * @return array{pack:int,bytes:string,closed:bool,newest:int,size:int,packs_on_device:int}|null
+     */
+    public function answer(string $name, int $from = 0): ?array
+    {
+        $newest = $this->newest();
+        $pack = $name === 'newest' ? $newest : (preg_match('/^[1-9][0-9]{0,8}$/D', $name) === 1 ? (int) $name : 0);
+        if ($pack < 1 || !$this->exists($pack)) {
+            return null;
+        }
+        return [
+            'pack' => $pack,
+            'bytes' => $this->read($pack, max(0, $from)),
+            'closed' => $pack < $newest,
+            'newest' => $newest,
+            'size' => $this->size($pack),
+            'packs_on_device' => $this->limits()['packs_on_device'],
+        ];
+    }
+
+    /**
      * True when the image was already decided: a pack holds it, or it was set
      * aside as older than the first pack. The pack step adds only images that
      * are not known.

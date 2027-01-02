@@ -1070,6 +1070,13 @@ final class Application
             return;
         }
 
+        // Offline image packs (offline_images): the part of one pack that a device does not have yet.
+        // On a private site the members' gate above has passed.
+        if (($method === 'GET' || $method === 'HEAD') && preg_match('#^/offline/images/(newest|[1-9][0-9]{0,8})\.pack$#D', $path, $matches) === 1) {
+            $this->sendOfflineImagePack($matches[1], isset($query['from']) && ctype_digit((string) $query['from']) ? (int) $query['from'] : 0);
+            return;
+        }
+
         if ($path === '/offline/reader/' || $path === '/offline/reader') {
             $this->sendHtml($this->offlineReaderController()->reader(), 200);
             return;
@@ -3899,6 +3906,31 @@ final class Application
             return;
         }
         $this->routeServices()->sendBinary($bytes, 'application/x-sqlite3', $headers);
+    }
+
+    /**
+     * One numbered pack of small image copies for the offline web app, from a place to its end.
+     * The headers say whether the pack is closed and which pack is the newest, so a device knows
+     * what to ask for next. Never shareable: a removal can change a closed pack.
+     */
+    private function sendOfflineImagePack(string $name, int $from): void
+    {
+        $headers = ['Cache-Control: private, no-store', 'Vary: Cookie'];
+        $answer = $this->featureFlags()->isEnabled(FeatureFlagRegistry::OFFLINE_IMAGES_ENABLED)
+            ? (new \ForumRewrite\Offline\OfflineImagePacks(new \ForumRewrite\Images\ImageStore($this->repositoryRoot)))->answer($name, $from)
+            : null;
+        if ($answer === null) {
+            $this->sendText('No such offline image pack.', 404, $headers);
+            return;
+        }
+        $this->routeServices()->sendBinary($answer['bytes'], 'application/octet-stream', [
+            ...$headers,
+            'X-Offline-Pack: ' . $answer['pack'],
+            'X-Offline-Pack-Closed: ' . ($answer['closed'] ? 'yes' : 'no'),
+            'X-Offline-Pack-Newest: ' . $answer['newest'],
+            'X-Offline-Pack-Size: ' . $answer['size'],
+            'X-Offline-Packs-On-Device: ' . $answer['packs_on_device'],
+        ]);
     }
 
     private function sendText(string $text, int $statusCode, array $headers = []): void

@@ -74,3 +74,25 @@ Step 4 entry · 2027-01-02 UTC · Claude (single, exposed) · **0.80** reaffirme
 - Estimate details: original scope as Step 3 Stage 3; retrospective is higher because of the baseline test fix.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 4 - An address for each pack
+
+**Original estimate: 0.08**
+**Retrospective: 0.08**
+
+- Changes:
+  - `Application.php`: routes `/offline/images/<number>.pack` and `/offline/images/newest.pack`, sent by `sendOfflineImagePack()`. On a private site the existing members' gate runs first.
+  - `OfflineImagePacks::answer($name, $from)`: the bytes from a place, and what the headers carry.
+  - Headers: `X-Offline-Pack`, `X-Offline-Pack-Closed` (yes/no), `X-Offline-Pack-Newest`, `X-Offline-Pack-Size`, `X-Offline-Packs-On-Device`. `Cache-Control: private, no-store`.
+  - Flag off, or no such pack: 404.
+- Verification:
+  - `./v3 test --smoke OfflineImagePacksRouteTest OfflineImagePacksTest MembersOfflineSnapshotTest`: 554 run, 554 passed. Passed. The full suite was not run.
+  - Covers: no packs (404), a whole pack, `newest.pack`, a part, an empty part (200, no bytes), a place that is not a number, a pack that does not exist, flag off, a signed-out request on a private site (refused, no image bytes), a signed-in member (served), never marked shareable.
+- Notes:
+  - Different from the plan: the place is the readable query value `?from=<bytes>`, not the `Range` header. A web server in front of PHP can apply `Range` to PHP's output a second time; a query value has one meaning everywhere.
+  - `X-Offline-Pack-Size` is new. A device whose place is past the size knows that the packs were made again (flag off, then on) and starts over.
+  - Headers are not readable in CLI tests, so the test checks `answer()`, which the headers are written from. Not verified: the header lines on a real web server (checked in the Stage 5 browser test).
+  - The API route catalog lists no `/offline/` routes, so no entry was added.
+- Estimate details: original scope as Step 3 Stage 4; no revision.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
