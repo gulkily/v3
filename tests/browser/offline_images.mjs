@@ -248,6 +248,48 @@ try {
 
   await context.close();
 
+  // Reading: a fresh site and device, then no connection.
+  const reading = await site({ images: true }); servers.push(reading.server);
+  const reader = await firstVisit(reading, 3);
+  // One image is taken off the device, as an image older than the newest packs is.
+  await reader.page.evaluate(async ([cacheName, name]) => (await caches.open(cacheName)).delete('/offline/image/' + name), [IMAGES, reading.pictures[2]]);
+  await reader.context.setOffline(true);
+  const openThread = async (number) => {
+    await reader.page.goto(reading.base + '/threads/picture-' + number); await reader.page.waitForLoadState('load');
+    await until(() => reader.page.locator('[data-offline-reader] .post-card').count().then((n) => n > 0), 'saved thread drawn', 15000);
+  };
+
+  await check('offline, a saved thread shows its image at the right shape', async () => {
+    await openThread(1);
+    const image = reader.page.locator('[data-offline-reader] .post-image img');
+    assert.equal(await image.count(), 1);
+    await until(() => image.evaluate((node) => node.complete && node.naturalWidth > 0), 'image drawn from the device', 10000);
+    const drawn = await image.evaluate((node) => ({ src: node.getAttribute('src'), alt: node.alt, width: node.getAttribute('width'), height: node.getAttribute('height'),
+      natural: node.naturalWidth, ratio: Math.round(node.clientWidth / node.clientHeight * 100) / 100, fits: node.clientWidth <= node.parentElement.parentElement.clientWidth }));
+    assert.deepEqual(drawn, { src: '/offline/image/' + reading.pictures[0], alt: 'Picture 1', width: '600', height: '400', natural: 480, ratio: 1.5, fits: true });
+    const body = await reader.page.locator('[data-offline-reader] .post-card').first().innerText();
+    assert.ok(body.includes('Look at picture 1.'));
+    assert.ok(!body.includes('Image unavailable offline'));
+    assert.equal(await reader.page.locator('[data-offline-reader] .post-image a').count(), 0, 'no link: a tap does nothing');
+    if (process.env.SCREENSHOTS) {
+      const themeKey = await reader.page.evaluate(() => window.forumBrowserRuntime.themeStorageKey);
+      for (const theme of ['gloss', 'glossdark', 'word97']) {
+        await reader.page.evaluate(([key, name]) => localStorage.setItem(key, name), [themeKey, theme]);
+        await openThread(1);
+        await until(() => reader.page.locator('[data-offline-reader] .post-image img').evaluate((node) => node.complete && node.naturalWidth > 0), 'image drawn', 10000);
+        await reader.page.screenshot({ path: join(process.env.SCREENSHOTS, `offline-thread-${theme}.png`) });
+      }
+    }
+  });
+
+  await check('offline, an image that is not on the device keeps its text line', async () => {
+    await openThread(3);
+    assert.equal(await reader.page.locator('[data-offline-reader] .post-image').count(), 0);
+    const body = await reader.page.locator('[data-offline-reader] .post-card').first().innerText();
+    assert.ok(body.includes('Image unavailable offline — Picture 3'), body);
+  });
+  await reader.context.close();
+
   // The flag off: no pack request and nothing saved.
   const off = await site({ images: false }); servers.push(off.server);
   const visit = await firstVisit(off, 0);

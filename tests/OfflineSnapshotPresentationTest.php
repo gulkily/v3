@@ -349,12 +349,21 @@ const content = element('div');
 window.forumOfflineSnapshot.renderThreadDetail({
   content, database, threadId: 'p1', setStatus() {}
 });
+// offline_images: the same thread when the device holds a copy of the first and third images.
+window.forumOfflineSnapshot.setSavedImages(['a'.repeat(64), 'c'.repeat(64)]);
+const saved = element('div');
+window.forumOfflineSnapshot.renderThreadDetail({
+  content: saved, database, threadId: 'p1', setStatus() {}
+});
 process.stdout.write(JSON.stringify({
   rootBody: content.children[0].children[1].innerHTML,
   replyBody: content.children[1].children[1].innerHTML,
   imageBody: content.children[2].children[1].innerHTML,
   photoBody: content.children[3].children[1].innerHTML,
-  singleBody: content.children[4].children[1].innerHTML
+  singleBody: content.children[4].children[1].innerHTML,
+  savedImageBody: saved.children[2].children[1].innerHTML,
+  savedPhotoBody: saved.children[3].children[1].innerHTML,
+  savedSingleBody: saved.children[4].children[1].innerHTML
 }));
 NODE;
         $command = sprintf(
@@ -373,6 +382,12 @@ NODE;
         assertSame('Image unavailable offline — &lt;pixel&gt;', $result['imageBody']);
         assertSame('Image unavailable offline<details class="post-photo-details-disclosure"><summary class="meta">Photo details</summary>Camera: Cam &lt;1&gt;<br>Taken: Nov 14, 2026, 4:12 PM<br>Location: 42.3536° N, 71.1167° W</details><br>' . "\nAfter", $result['photoBody']);
         assertSame("Image unavailable offline<br>\nCamera: Solo", $result['singleBody']);
+        // A saved copy is shown in place of the text line; an image with no copy keeps the line.
+        $a = str_repeat('a', 64);
+        assertSame('<span class="post-image" data-image-reference="' . $a . '"><img src="/offline/image/' . $a . '" alt="&lt;pixel&gt;" width="1" height="1" style="max-width:100%;height:auto"><span class="meta">&lt;pixel&gt;</span></span>', $result['savedImageBody']);
+        assertSame($result['photoBody'], $result['savedPhotoBody']);
+        assertStringContains('<img src="/offline/image/' . str_repeat('c', 64) . '"', $result['savedSingleBody']);
+        assertStringContains("</span><br>\nCamera: Solo", $result['savedSingleBody']);
     }
     public function testSavedTagPagesAreNumberedAndBounded(): void
     {

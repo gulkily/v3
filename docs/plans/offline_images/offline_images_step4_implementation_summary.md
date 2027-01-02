@@ -121,3 +121,22 @@ Step 4 entry · 2027-01-02 UTC · Claude (single, exposed) · **0.80** reaffirme
 - Estimate details: original scope as Step 3 Stage 5; retrospective is higher because of the request counting in the test and the baseline fix.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
+## Stage 6 - A saved thread shows its image offline
+
+**Original estimate: 0.10**
+**Retrospective: 0.08**
+
+- Changes:
+  - `public/assets/offline_reader.js`: before the archive is drawn, `readSavedImages()` reads the names in the worker's images cache. `nl2br` turns the image line of a saved image into an image with the stored width and height, and the description as its text alternative and caption. An image that is not on the device keeps "Image unavailable offline". Photo details are unchanged. No link, so a tap does nothing.
+  - `snapshotPresentation.setSavedImages()` for tests.
+- Verification:
+  - `node tests/browser/offline_images.mjs`: 12 ok. Passed. New: offline, `/threads/picture-1` shows the image from the device at 3:2, inside its column, with no link; a thread whose image is not on the device shows "Image unavailable offline — Picture 3".
+  - Screenshots at 375 px in Gloss, Gloss Dark and Word 97: the image sits in the post between the text and the byline in each. Looked at; passed.
+  - `./v3 test --smoke OfflineSnapshotPresentationTest OfflineSnapshotThreadPresentationTest`: passed. The full suite was not run.
+- Notes:
+  - Reuse: the markup mirrors `MediaEmbedRenderer`'s `post-image` span, so the online CSS applies. No new CSS.
+  - The list of saved images is read before the first draw; the reader already waits for the archive at that point, so nothing is added after paint.
+- Estimate details: original scope as Step 3 Stage 6; no revision.
+
+*— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
