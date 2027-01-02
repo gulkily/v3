@@ -23,6 +23,7 @@ final class FeatureFlagRegistry
     public const IMAGE_DIRECT_SERVING_ENABLED = 'FORUM_IMAGE_DIRECT_SERVING_ENABLED';
     public const PRIVATE_MESSAGES_ENABLED = 'FORUM_PRIVATE_MESSAGES_ENABLED';
     public const PRIVATE_MESSAGE_CACHE_ENABLED = 'FORUM_PRIVATE_MESSAGE_CACHE_ENABLED';
+    public const PRIVATE_MESSAGE_TIMES_ENABLED = 'FORUM_PRIVATE_MESSAGE_TIMES_ENABLED';
     public const UNICODE_AUTHORED_TEXT = 'FORUM_UNICODE_AUTHORED_TEXT';
     public const EMOJI_AUTHORED_TEXT = 'FORUM_EMOJI_AUTHORED_TEXT';
     public const EVENT_SUPPORT_ENABLED = 'FORUM_EVENT_SUPPORT_ENABLED';
@@ -121,7 +122,7 @@ final class FeatureFlagRegistry
         'EXPERIENCE' => [self::APP_VERSION_NOTIFICATION, self::THREAD_DENSITY_TOGGLE_ENABLED, self::LAYERED_INTERFACE_ENABLED,
             self::TITLE_DIRECTIVE_ENABLED, self::TITLE_DIRECTIVE_APPROVED_MEMBERS, self::POST_AUTHOR_DIRECTIVE_ENABLED, self::INBOX_ENABLED,
             self::DEPLOY_HEADER_PROMPT_ENABLED, self::DEPLOY_PREBUILD_ENABLED, self::OPERATOR_COCKPIT_ENABLED, self::INSTANCE_IMPORT_PAGE_ENABLED, self::ENGAGIFY_PASSWORD_NEWSLETTER,
-            self::ZALGO_THEME_ENABLED, self::VAPORGEIST_THEME_ENABLED, self::PRIVATE_MESSAGE_CACHE_ENABLED,
+            self::ZALGO_THEME_ENABLED, self::VAPORGEIST_THEME_ENABLED, self::PRIVATE_MESSAGE_CACHE_ENABLED, self::PRIVATE_MESSAGE_TIMES_ENABLED,
             self::TAG_UNLOCKS_ENABLED, self::AGENT_PROMPT_ENABLED, self::AGENT_CHECKIN_ENABLED,
             self::READING_MARGINS_ENABLED, self::DRAGGABLE_WINDOWS_ENABLED, self::OPEN_BESIDE_ENABLED, self::BESIDE_STACK_ENABLED, self::GUESTBOOK_ENABLED, self::ZEN_STRIP_ENABLED, self::DISCOVERIES_HOME_ENABLED, self::POST_RECORDS_ENABLED,
             self::PENDING_CHIP_APPROVAL_ENABLED, self::USAGE_REPORTS_ENABLED, self::VISIT_HISTORY_ENABLED, self::PLEDGES_ENABLED, self::THREAD_PORT_ENABLED, self::THREAD_PORT_GUESTS_ENABLED,
@@ -620,6 +621,16 @@ final class FeatureFlagRegistry
                 siteMutable: true,
                 group: 'EXPERIENCE',
                 releasedOn: '2026-11-11',
+            ),
+            new FeatureFlagDefinition(
+                self::PRIVATE_MESSAGE_TIMES_ENABLED,
+                'Message times',
+                'Let a reader see when each private message was sent. A tap on a message shows its time; the clock button in a conversation shows every time. Preferences has the setting, with Off. The choice stays in their browser. Turning this off removes the button, the setting and the times.',
+                true,
+                self::PRIVATE_MESSAGE_TIMES_ENABLED,
+                siteMutable: true,
+                group: 'EXPERIENCE',
+                releasedOn: '2027-01-02',
             ),
             new FeatureFlagDefinition(
                 self::READING_MARGINS_ENABLED,

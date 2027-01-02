@@ -14,6 +14,7 @@ putenv('FORUM_DRAGGABLE_WINDOWS_ENABLED=1');
 putenv('FORUM_OPEN_BESIDE_ENABLED=1');
 putenv('FORUM_USAGE_REPORTS_ENABLED=1');
 putenv('FORUM_EVENT_SUPPORT_ENABLED=1');
+putenv('FORUM_PRIVATE_MESSAGE_TIMES_ENABLED=1');
 $on = page($application(), 'GET', '/tools/preferences/');
 expect(http_response_code() === 200, 'status ' . var_export(http_response_code(), true));
 expect(str_contains($on, '<h1>Preferences</h1>'), 'heading');
@@ -33,6 +34,8 @@ foreach (ForumRewrite\View\ZoomTable::KINDS as $key) {
     expect(str_contains($on, '"' . $key . '"'), 'table size key ' . $key);
 }
 expect(str_contains($on, 'class="nav-link is-active" href="/tools/preferences/"'), 'Tools bar marks Preferences');
+// Message times: the layout sets the saved value on the root element before paint.
+expect(str_contains($on, "setAttribute('data-message-times'") && str_contains($on, 'messageTimesStorageKey'), 'message times pre-paint script');
 
 PHP);
     }
@@ -46,11 +49,13 @@ putenv('FORUM_DRAGGABLE_WINDOWS_ENABLED=0');
 putenv('FORUM_OPEN_BESIDE_ENABLED=0');
 putenv('FORUM_USAGE_REPORTS_ENABLED=0');
 putenv('FORUM_EVENT_SUPPORT_ENABLED=0');
+putenv('FORUM_PRIVATE_MESSAGE_TIMES_ENABLED=0');
 $off = page($application(), 'GET', '/tools/preferences');
 expect(str_contains($off, '<h1>Preferences</h1>'), 'no-slash route');
 foreach (['id="preference-thread-view"', 'id="preference-window-controls"', 'id="preference-open-beside"', 'id="preference-week-start"', 'data-preference-reset="reading-margins"', 'href="/tools/usage-log/"'] as $hook) {
     expect(!str_contains($off, $hook), 'flag off but shown: ' . $hook);
 }
+expect(!str_contains($off, 'data-message-times'), 'message times flag off but its script is in the page');
 $tools = page($application(), 'GET', '/tools/');
 expect(str_contains($tools, 'class="tool-launcher-button" href="/tools/preferences/"'), 'launcher entry');
 PHP);
