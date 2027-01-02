@@ -3,8 +3,8 @@
 Debug mode: enabled
 Effort study: railspike-effort / `v3/dm_timestamps` ([ledger](./effort_ledger/dm_timestamps.md)), standing enrollment P2
 Extended estimates: enabled
-**Cycle estimate: 0.18**
-Status: awaiting approval (revision 1, 2027-01-02: A+B, one setting; open questions answered; mockup requested)
+**Cycle estimate: 0.25**
+Status: awaiting approval (revision 2, 2027-01-02: one setting with three values, Off / On / On tap; mockup made)
 Feedback item: none found for this request in `docs/feedback/items/`. Related: PF-20261111-F57 (Keep and show all of a post's times, untriaged; about posts, not messages).
 
 # Step 1: Solution Assessment — DM timestamps
@@ -101,16 +101,44 @@ This is a complete vertical slice: tap the clock in a conversation, see a time o
 
 *— Revised by Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
 
+## Revised direction (revision 2, 2027-01-02)
+
+**Estimate: 0.25**
+
+Storage changes: none.
+
+This revision replaces revision 1 and the "Off by default" line in "All options". The maintainer asked for "on/off/click individual" and answered the questions that followed. The setting "Message times" has three values:
+
+- **On tap** (default). No times show. A tap on a message shows that message's time. The time stays until the same message is tapped again. A tap on another message does not hide it, so several times can show together.
+- **On.** Every message shows its time.
+- **Off.** No times show, and a tap does nothing. The clock button is hidden.
+
+Controls:
+
+- The clock button in the conversation header switches between On and On tap.
+- The Preferences row "Message times" has all three values. It is the only place to select Off, and the only place to leave Off.
+- Both controls read and write the same saved value. A change in one place shows in the other.
+- One flag, `FORUM_PRIVATE_MESSAGE_TIMES_ENABLED`, covers the setting, both controls and the tap.
+
+Assumption to confirm in Step 2: the times shown by taps are not saved. A reload, or a switch to On and back, starts with no times shown.
+
+Mockup: design canvas "DM timestamps mockup" (On, On tap, Off, Preferences).
+
+*— Revised by Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
+
 ## Open questions
 
 1. "Is the toggle a row in Preferences, or a button in the conversation?" Answered 2027-01-02: both, on one setting.
 2. "Does a run of messages from one sender show a time on each message, or one time for the run?" Answered 2027-01-02: each message.
 3. "Does the toggle show for everyone, or only in the advanced layer?" Answered 2027-01-02: everyone.
+4. "What does the clock button in the header do with three values?" Answered 2027-01-02: it switches between On and On tap. Off hides the clock button. Preferences are mainly for power users, so three values there are acceptable.
+5. "Which value is the default?" Answered 2027-01-02: On tap.
 
 ## Risks
 
 - First paint. The times must not appear after the page has painted. The setting is read by the same pre-paint script pattern as the other Preferences rows.
 - Header button (revision 1). The clock is a new icon button. It needs a visible on state, a 44px tap target, and a check in every theme.
+- Tap (revision 2). A tap must not act when the reader selects text or follows a link in a message. A message must also be reachable by keyboard.
 - Density. `ui_messages` aimed for many short messages per screen. The time sits on the message's last line where it fits, so a short message stays one line.
 
 ## Effort snapshot
@@ -119,8 +147,11 @@ This is a complete vertical slice: tap the clock in a conversation, see a time o
 
 Revision 1 · 2027-01-02 UTC · rater: Claude (single, exposed) · **0.18** for A+B on one setting (was 0.12 for A) · scope v2: changed scope at the maintainer's request, not new understanding · reference R1.
 
+Revision 2 · 2027-01-02 UTC · rater: Claude (single, exposed) · **0.25** for three values with tap (was 0.18) · scope v3: changed scope at the maintainer's request · reference R1.
+
 ## Enhancement Requests
 
 - Request: "A+B, connected together?" (maintainer, 2027-01-02) / Disposition: in scope; Step 1 revised to build both controls on one setting / Approval status: awaiting Approved Step 1 / Outcome: revision 1 above.
+- Request: "What if it is on/off/click individual?", then: tapped times stay until tapped again; the clock switches On and On tap; Off hides the clock; On tap is the default (maintainer, 2027-01-02) / Disposition: in scope; Step 1 revised / Approval status: awaiting Approved Step 1 / Outcome: revision 2 above.
 
 *— Claude · 2027-01-02 UTC · Model: claude-fable-5-2*
