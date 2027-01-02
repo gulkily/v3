@@ -4,7 +4,7 @@ Debug mode: enabled (`.railspike_debug_on`)
 Effort study: railspike-effort / `v3/dm_timestamps` ([ledger](../effort_ledger/dm_timestamps.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.25**
-Status: Step 2 written 2027-01-02; awaiting approval. Step 1 approved 2027-01-02 (revision 2), commit `a8d29e5`.
+Status: Step 2 approved 2027-01-02, as written; the two questions stand as stated (tapped times are not saved; no times with JavaScript off). Step 1 approved 2027-01-02 (revision 2), commit `a8d29e5`.
 Feedback item: none found in `docs/feedback/items/`.
 
 # Step 2: Feature Description — Message times in conversations
