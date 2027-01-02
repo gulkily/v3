@@ -4,7 +4,7 @@ Debug mode: enabled (`.railspike_debug_on`)
 Effort study: railspike-effort / `v3/time_format` ([ledger](./effort_ledger/time_format.md)), standing enrollment P2
 Extended estimates: enabled
 **Cycle estimate: 0.40**
-Status: Step 1 written 2027-01-02; awaiting approval
+Status: Step 1 written 2027-01-02; awaiting approval (question 2 answered: zenmemes.com defaults to 24-hour)
 Feedback item: none found in `docs/feedback/items/`. Follows `v3/dm_timestamps` (PR #819, merged).
 
 # Step 1: Solution Assessment — Time format (12-hour or 24-hour)
@@ -93,7 +93,7 @@ Option B, as a complete vertical slice: choose 24-hour in Preferences and see "1
 ## Open questions
 
 1. "Is `browser` a permitted site default, and the default for a site that sets nothing?" Recommended: yes.
-2. "What is zenmemes.com's default: browser, 12-hour or 24-hour?"
+2. "What is zenmemes.com's default: browser, 12-hour or 24-hour?" Answered 2027-01-02: 24-hour. On zenmemes.com a reader who has chosen nothing then sees 24-hour times: messages change from the browser's format, and in Option B photo times change from 12-hour. Event and post hover times stay as they are.
 3. "With a 12-hour result, do event times change from '19:00' to '7:00 PM'?" Recommended: yes; that is the purpose of Option B.
 4. "Does the post time on hover follow the setting?" Recommended: yes. It stays in the server's time zone as today; local time zone is a separate matter.
 
